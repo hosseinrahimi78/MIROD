@@ -1,0 +1,5 @@
+node_modules
+.env
+# the database file and the uploaded photos live only on your computer / server
+data
+uploads

@@ -1,0 +1,31 @@
+import express from "express";
+import cors from "cors";
+import { config } from "./config.js";
+import { errorHandler, notFound } from "./middleware/errorHandler.js";
+import { catalogRouter } from "./routes/catalog.js";
+import { productsRouter } from "./routes/products.js";
+import { stylesRouter } from "./routes/styles.js";
+
+export const app = express();
+
+app.disable("x-powered-by");
+app.use(cors({ origin: config.allowedOrigins }));
+app.use(express.json({ limit: "10kb" }));
+
+// the product photos are public files: http://localhost:3001/uploads/<name>
+app.use(
+    "/uploads",
+    express.static(config.uploadsDir, {
+        index: false,
+        dotfiles: "deny",
+        setHeaders: (res) => res.set("X-Content-Type-Options", "nosniff"),
+    })
+);
+
+app.get("/api/health", (req, res) => res.json({ ok: true }));
+app.use("/api/catalog", catalogRouter);
+app.use("/api/products", productsRouter);
+app.use("/api/styles", stylesRouter);
+
+app.use("/api", notFound);
+app.use(errorHandler);
