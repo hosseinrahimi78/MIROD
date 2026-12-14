@@ -1,0 +1,176 @@
+
+@reference "../../General.css";
+
+.navbar-header {
+    @apply relative z-10 w-full py-4 rounded-b-2xl;
+}
+
+/* Shared logo */
+.navbar-logo {
+    @apply font-felix text-2xl text-brown;
+}
+
+/* Mobile header */
+.mobile-navbar {
+    @apply relative flex items-center justify-between px-4 py-3;
+}
+
+.mobile-navbar .navbar-logo {
+    @apply absolute left-1/2 -translate-x-1/2 text-2xl;
+}
+
+.mobile-header-button {
+    @apply flex items-center justify-center w-8 h-8
+           cursor-pointer;
+}
+
+.imgIcons {
+    @apply w-5 h-5 object-contain;
+}
+
+/* Desktop header */
+.desktop-navbar {
+    @apply hidden items-center justify-between px-4 py-2 md:flex md:px-8;
+}
+
+.desktop-search-area {
+    @apply flex items-center gap-5 md:gap-8;
+}
+
+.desktop-search-divider {
+    @apply h-6 border-r border-gray-500;
+}
+
+.desktop-search {
+    @apply relative flex items-center w-70 h-8 rounded-full
+           border border-gray-400 shadow-md;
+}
+
+.desktop-search img {
+    @apply absolute left-3 w-5 h-5;
+}
+
+.desktop-search input {
+    @apply w-full h-full rounded-full bg-transparent
+           pl-12 pr-4 text-right text-xs outline-none
+           placeholder:font-cookie;
+}
+
+.desktop-navigation {
+    @apply flex items-center gap-2;
+}
+
+.desktop-navigation .navbar-logo {
+    @apply text-2xl md:text-3xl;
+}
+
+.navbar-list {
+    @apply hidden flex-row-reverse items-center gap-4 mx-8
+           font-inter text-sm font-medium md:flex;
+}
+
+.navbar-list li {
+    @apply cursor-pointer px-2 py-2 rounded-xl
+           transition-colors duration-200;
+}
+
+.navbar-list li:hover,
+.navbar-list .desktop-active {
+    @apply text-brown bg-cream;
+}
+
+.navbar-list .desktop-active {
+    @apply underline decoration-brown;
+}
+
+/* Background overlay */
+.mobile-menu-overlay {
+    @apply fixed inset-0 z-40 bg-black/50;
+}
+
+/* Slide-in drawer */
+.mobile-menu {
+    @apply fixed top-0 right-0 z-50 h-dvh
+           w-[68%] max-w-96 bg-cream
+           px-2 pt-4
+           translate-x-full
+           transition-transform duration-300 ease-in-out
+           overflow-y-auto;
+}
+
+.mobile-menu-open {
+    @apply translate-x-0;
+}
+
+/* Drawer header */
+.mobile-menu-header {
+    @apply relative flex items-center justify-center
+           h-10 pb-3;
+}
+
+.mobile-menu-header .navbar-logo {
+    @apply text-2xl;
+}
+
+.mobile-close-button {
+    @apply absolute left-1 top-0
+           flex items-center justify-center
+           w-8 h-8 text-4xl leading-none
+           text-brown cursor-pointer;
+}
+
+/* Drawer links */
+.mobile-menu-navigation {
+    @apply flex flex-col mt-3;
+}
+
+.mobile-menu-item {
+    @apply flex flex-row items-center justify-between
+           gap-3 min-h-10 py-2 px-2
+           text-ashen font-nazanin text-sm
+           cursor-pointer transition-colors duration-200;
+}
+
+.mobile-menu-item:hover,
+.mobile-menu-item-active {
+    @apply text-brown;
+}
+
+.mobile-menu-item-active {
+    @apply font-bold;
+}
+
+.drawer-icon {
+    @apply w-6 h-6 object-contain shrink-0;
+}
+
+.mobile-menu-item svg {
+    @apply shrink-0;
+}
+
+.mobile-menu-divider {
+    @apply border-t border-silver mt-3 mb-3;
+}
+
+.mobile-login-item img {
+    @apply w-6 h-6 object-contain;
+}
+
+/* Desktop: never show the mobile drawer controls */
+@media (min-width: 768px) {
+    .mobile-navbar,
+    .mobile-menu,
+    .mobile-menu-overlay {
+        display: none;
+    }
+}
+.drawer-icon {
+    @apply w-6 h-6 object-contain shrink-0;
+}
+.navbar-header {
+    box-shadow: 0 2px 6px rgba(113, 73, 35, 0.08);
+    border-bottom-left-radius: 1rem;
+    border-bottom-right-radius: 1rem;
+}
+a.navbar-logo { transition: color 0.2s; }
+a.navbar-logo:hover { color: #714923; }

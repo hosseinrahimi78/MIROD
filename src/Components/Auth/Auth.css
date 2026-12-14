@@ -1,0 +1,131 @@
+@reference "../../General.css";
+
+@layer components {
+    .auth-page {
+        @apply min-h-screen bg-cream px-4 py-8 md:py-16;
+    }
+    .auth-card {
+        @apply relative mx-auto flex w-full max-w-sm flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm md:max-w-md md:p-8;
+    }
+    .auth-title {
+        @apply text-center font-titr text-xl text-dark-brown md:text-2xl;
+    }
+    .auth-sub {
+        @apply text-center font-inter text-xs leading-6 text-dark-brown;
+    }
+    .auth-link {
+        @apply text-brown hover:underline;
+    }
+    .auth-back {
+        @apply absolute left-4 top-5 hover:cursor-pointer md:left-6 md:top-8;
+    }
+    .auth-btn {
+        @apply flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brown font-inter text-sm text-white transition-opacity hover:opacity-90 disabled:opacity-50;
+    }
+    .auth-btn-outline {
+        @apply flex h-11 w-full items-center justify-center gap-2 rounded-full border border-brown bg-cream font-inter text-sm text-brown transition-colors hover:bg-cream-light;
+    }
+
+    /* ---------- fields ---------- */
+    .field {
+        @apply flex min-w-0 flex-col gap-2;
+    }
+    .field-label {
+        @apply flex items-center gap-1 font-inter text-xs text-dark-brown;
+    }
+    .field-required {
+        @apply text-red-600;
+    }
+    .field-box {
+        @apply flex items-center gap-2 rounded-xl border border-silver/60 bg-cream-light px-3 transition-colors focus-within:border-brown;
+    }
+    .field-box-error,
+    .field-box-error:focus-within {
+        @apply border-red-500 bg-red-50;
+    }
+    .field-input {
+        @apply h-11 w-full min-w-0 bg-transparent font-inter text-sm text-dark-brown outline-none placeholder:text-ashen/50 read-only:text-ashen;
+    }
+    .field-unit {
+        @apply shrink-0 border-r border-silver/60 pr-2 font-inter text-[11px] text-ashen;
+    }
+    .field-status {
+        @apply h-4 w-4 shrink-0;
+    }
+    .field-error {
+        @apply flex items-start gap-1 font-inter text-[11px] leading-5 text-red-600;
+    }
+
+    /* ---------- dropdown ---------- */
+    .select-btn {
+        @apply flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-silver/60 bg-cream-light px-3 font-inter text-sm text-dark-brown transition-colors hover:border-brown;
+    }
+    .select-list {
+        @apply absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-xl border border-silver/60 bg-white shadow-md;
+    }
+    .select-option {
+        @apply block w-full px-3 py-2 text-right font-inter text-sm text-dark-brown outline-none hover:bg-cream focus:bg-cream;
+    }
+    .select-option-active {
+        @apply bg-cream font-bold;
+    }
+
+    /* ---------- toggle ---------- */
+    .seg {
+        @apply flex h-11 rounded-full border border-silver/60 bg-cream-light p-1;
+    }
+    .seg-btn {
+        @apply flex-1 rounded-full font-inter text-xs text-ashen transition-colors;
+    }
+    .seg-btn-active {
+        @apply bg-brown text-white;
+    }
+
+    /* ---------- avatar + small buttons ---------- */
+    .avatar {
+        @apply flex shrink-0 items-center justify-center overflow-hidden rounded-full;
+    }
+    .pill-btn {
+        @apply inline-flex items-center gap-1 rounded-full border border-brown bg-cream px-3 py-1 font-inter text-[11px] text-brown transition-colors hover:bg-cream-light;
+    }
+
+    /* ---------- verification code ---------- */
+    .otp-row {
+        @apply flex justify-center gap-3;
+    }
+    .otp-box {
+        @apply h-10 w-10 rounded-lg border border-silver bg-cream-light text-center font-inter text-base text-brown outline-none focus:border-brown;
+    }
+    .otp-box-filled {
+        @apply border-brown bg-cream;
+    }
+    .otp-box-error {
+        @apply border-red-500 bg-red-50;
+    }
+
+    /* ---------- profile ---------- */
+    .profile-page {
+        @apply min-h-screen bg-cream px-4 py-6 md:px-12 md:py-10;
+    }
+    .profile-grid {
+        @apply mx-auto mt-6 grid max-w-6xl gap-4 md:grid-cols-2;
+    }
+    .profile-card {
+        @apply mx-auto w-full max-w-6xl rounded-2xl border border-cream bg-cream-light p-4 shadow-sm md:p-6;
+    }
+    .profile-card-title {
+        @apply flex items-center gap-2 font-titr text-base text-dark-brown md:text-lg;
+    }
+    .measure-grid {
+        @apply mt-4 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-7;
+    }
+    .info-banner {
+        @apply mt-4 flex items-center gap-2 rounded-xl bg-cream px-4 py-3 font-inter text-xs text-dark-brown;
+    }
+    .tip-box {
+        @apply flex items-start gap-2 rounded-xl bg-cream px-3 py-2 font-inter text-[11px] leading-5 text-dark-brown;
+    }
+    .upload-area {
+        @apply flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-silver bg-cream-light p-4;
+    }
+}

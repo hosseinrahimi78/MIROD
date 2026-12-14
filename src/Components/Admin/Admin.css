@@ -1,0 +1,78 @@
+@reference "../../General.css";
+
+@layer components {
+    .admin-page {
+        @apply min-h-screen bg-cream pb-10;
+    }
+    .admin-header {
+        @apply grid grid-cols-3 items-center rounded-b-3xl bg-cream-light px-5 py-5 md:px-12;
+    }
+    .admin-title {
+        @apply font-titr text-sm text-dark-brown md:text-2xl;
+    }
+    .admin-main {
+        @apply mx-auto mt-6 flex max-w-7xl flex-col gap-6 px-4 md:px-8;
+    }
+    .admin-grid {
+        @apply grid gap-6 lg:grid-cols-2;
+    }
+    .admin-card {
+        @apply rounded-2xl border border-silver/40 bg-cream-light p-5 md:p-8;
+    }
+    .admin-card-title {
+        @apply flex items-center gap-3 font-titr text-lg text-dark-brown md:text-xl;
+    }
+    .admin-grid-2 {
+        @apply mt-4 grid grid-cols-1 gap-4 md:grid-cols-2;
+    }
+
+    /* buttons */
+    .admin-btn {
+        @apply flex w-full items-center justify-center gap-2 rounded-full border-2 border-brown bg-[#f3e4cc] px-6 py-3 font-inter text-sm text-brown transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+    .admin-btn-dark {
+        @apply flex w-full items-center justify-center gap-2 rounded-full border-2 border-brown bg-brown px-6 py-3 font-inter text-sm text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+    .admin-btn-outline {
+        @apply flex w-full items-center justify-center gap-2 rounded-full border-2 border-brown bg-cream-light px-6 py-3 font-inter text-sm text-brown transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+    .admin-status {
+        @apply mt-3 text-center font-inter text-xs text-green-700;
+    }
+
+    .admin-status-error {
+        @apply text-red-700;
+    }
+
+    /* image box */
+    .image-slot {
+        @apply w-full shrink-0 md:w-56;
+    }
+    .image-box {
+        @apply flex aspect-3/4 w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl border-2 border-silver/60 bg-cream-light px-2 text-center font-inter text-sm font-bold text-ashen/70;
+    }
+    .admin-remove {
+        @apply absolute right-2 top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-ashen/40 text-sm leading-none text-white transition-colors hover:bg-ashen/60;
+    }
+
+    /* seasons */
+    .season-check {
+        @apply inline-flex items-center gap-2 font-inter text-xs text-dark-brown;
+    }
+
+    /* economic / luxury columns */
+    .tiers {
+        @apply mt-6 grid border-t border-silver/50 pt-4 md:grid-cols-2;
+    }
+    .tier {
+        @apply flex flex-col gap-4 py-2;
+    }
+    .tier-title {
+        @apply font-inter text-sm text-dark-brown;
+    }
+
+    /* style builder */
+    .upload-panel {
+        @apply flex flex-col items-center gap-3 rounded-xl border border-silver/40 bg-cream-light p-5 text-center font-inter text-xs text-ashen;
+    }
+}

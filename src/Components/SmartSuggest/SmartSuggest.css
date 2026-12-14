@@ -1,0 +1,77 @@
+@reference "../../General.css";
+
+@layer components {
+    .suggest-card {
+        @apply mx-auto max-w-4xl;
+    }
+    .suggest-title {
+        @apply text-center font-titr text-xl text-dark-brown md:text-3xl;
+    }
+    .suggest-subtitle {
+        @apply mt-2 text-center font-inter text-xs font-bold text-dark-brown md:text-sm;
+    }
+
+    /* ---------- dashed upload area ----------
+       The dashed border is drawn with an SVG so the dashes can be thick and far apart
+       (CSS border-dashed can't do that). Change stroke-width / stroke-dasharray to adjust. */
+    .upload-zone {
+        @apply mx-auto mt-6 grid max-w-xl grid-cols-2 items-center gap-4 rounded-2xl p-4 md:grid-cols-[1fr_auto] md:gap-x-10 md:p-8;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect width='100%25' height='100%25' fill='none' rx='16' ry='16' stroke='%23DDD5C6' stroke-width='4' stroke-dasharray='16%2C 14'/%3E%3C/svg%3E");
+    }
+    .upload-text {
+        @apply col-start-1 row-start-1 font-inter text-sm font-medium leading-6 text-brown md:text-xs md:leading-5;
+    }
+    .upload-slot {
+        @apply relative col-start-2 row-start-1 w-32 justify-self-center md:row-span-2 md:w-44;
+    }
+    .upload-box {
+        @apply flex aspect-3/4 w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-ashen/50 bg-cream text-center font-inter text-[10px] font-bold text-ashen md:text-sm;
+    }
+    .upload-remove {
+        @apply absolute right-2 top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-ashen/40 text-sm leading-none text-white transition-colors hover:bg-ashen/60;
+    }
+    .source-buttons {
+        @apply col-span-2 row-start-2 flex justify-center gap-3 md:col-span-1 md:col-start-1 md:flex-col md:items-stretch md:gap-5;
+    }
+    .source-btn {
+        @apply flex flex-1 flex-col items-center justify-center gap-1 rounded-full border border-brown bg-[#f1e4d0] px-4 py-2 font-inter text-[10px] font-bold text-dark-brown transition-colors hover:bg-[#ead9c0] md:flex-none md:py-3 md:text-xs;
+    }
+
+    /* ---------- quick filters ---------- */
+    .suggest-filters-title {
+        @apply mt-6 text-center font-inter text-sm font-bold text-dark-brown;
+    }
+    .suggest-filters {
+        @apply mt-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-center md:gap-6;
+    }
+    .suggest-group {
+        @apply flex flex-col gap-2 md:flex-row md:items-center md:gap-3;
+    }
+    .suggest-label {
+        @apply font-inter text-sm font-bold text-dark-brown;
+    }
+    .pill {
+        @apply flex items-center gap-2 rounded-full border bg-cream-light px-4 py-2 font-inter text-xs text-dark-brown transition-colors md:text-sm;
+    }
+    .pill-idle {
+        @apply border-silver/50 hover:border-brown;
+    }
+    /* selected = warm tan fill, like the design */
+    .pill-active {
+        @apply border-transparent bg-[#f3e3cc];
+    }
+    .pill-link {
+        @apply h-1.5 w-4 bg-[#e8dfd0] md:w-3;
+    }
+
+    /* ---------- bottom buttons ---------- */
+    .suggest-actions {
+        @apply mt-6 flex flex-col gap-3 border-t border-silver/50 pt-5 md:flex-row md:justify-center md:gap-6 md:border-0 md:pt-0;
+    }
+    .suggest-primary {
+        @apply flex w-full items-center justify-center gap-2 rounded-full bg-brown px-6 py-3 font-inter text-sm text-white transition-opacity hover:opacity-90 md:w-auto md:px-10;
+    }
+    .suggest-secondary {
+        @apply flex w-full items-center justify-center gap-2 rounded-full border border-dark-brown px-6 py-3 font-inter text-sm text-dark-brown transition-colors hover:bg-cream-light md:w-auto md:px-8;
+    }
+}

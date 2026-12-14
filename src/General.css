@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@font-face{
+    font-family:"BNazanin";
+    src: url("/fonts/BNazanin.ttf") format("truetype");
+    font-weight:400;
+    font-style:normal;
+}
+@font-face{
+    font-family:"TitrB";
+    src: url("/fonts/TitrB.ttf") format("truetype");
+    font-weight:700;
+    font-style:normal;
+}
+@font-face{
+    font-family:"Inter";
+    src:url("/fonts/Shabnam.ttf") format("truetype");
+    font-weight:400;
+    font-style:normal;
+}
+@font-face {
+  font-family: "Cookie";
+  src: url("/fonts/Cookie-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Felixti";
+  src: url("/fonts/Felixti.TTF") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+}
+@theme{
+    --color-dark-brown: #3B2A1D;
+    --color-brown:#714923;
+    --color-cream:#f6f0e5;
+    --color-cream-light:#FBF8F3;
+    --color-ashen: #555555;
+    --color-ashen-light:#FBF8F3;
+    --color-silver:#D9D9D9;
+
+    /* fonts */
+  --font-felix: "Felixti", sans-serif;
+  --font-nazanin: "BNazanin", sans-serif;
+  --font-titr: "TitrB", sans-serif;
+  --font-inter: "Inter", sans-serif;
+  --font-cookie: "Cookie", cursive;
+
+}
+@layer base {
+    button:not(:disabled),
+    [role="button"] {
+        cursor: pointer;
+    }
+}

@@ -1,0 +1,50 @@
+@reference "../../General.css";
+
+@layer components {
+    .build-btn {
+        @apply shrink-0 rounded-full bg-brown px-5 py-2 font-inter text-xs text-white transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:bg-cream disabled:text-brown/40 disabled:hover:opacity-100;
+    }
+
+    .detail-box {
+        @apply mt-2 rounded-xl border border-silver/60 bg-cream px-3 py-1 md:hidden;
+    }
+    .detail-sidebar {
+        @apply hidden w-60 shrink-0 self-start rounded-2xl bg-cream px-4 py-2 shadow-md md:block lg:w-64;
+    }
+
+    .accordion {
+        @apply border-b border-silver/60 py-1 last:border-b-0;
+    }
+    .accordion-strong {
+        @apply border-b-2 border-dark-brown/70;
+    }
+    .accordion-head {
+        @apply flex w-full items-center justify-between py-2 font-inter text-xs font-bold text-dark-brown;
+    }
+    .accordion-selected {
+        @apply pb-2;
+    }
+
+    .check-list {
+        @apply flex flex-col gap-2 pb-3 pt-1;
+    }
+    .check-row {
+        @apply flex w-full items-center gap-2 text-right font-inter text-[11px] leading-5 text-dark-brown;
+    }
+    .check-box {
+        @apply flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-silver bg-transparent text-white transition-colors;
+    }
+    .check-box-on {
+        @apply border-brown bg-brown;
+    }
+
+    .swatch-row {
+        @apply flex flex-wrap gap-2 pb-3 pt-1;
+    }
+    .swatch {
+        @apply h-7 w-7 rounded-full border border-silver/60 transition-shadow;
+    }
+    .swatch-on {
+        @apply ring-2 ring-dark-brown ring-offset-2 ring-offset-cream;
+    }
+}

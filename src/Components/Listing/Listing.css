@@ -1,0 +1,145 @@
+/* @reference lets @apply use the colors/fonts from General.css
+   without duplicating Tailwind's CSS output in this file. */
+@reference "../../General.css";
+
+@layer components {
+    /* ---------- page shell ---------- */
+    .listing-page {
+        @apply min-h-screen bg-cream-light px-3 py-3 text-dark-brown sm:px-5 md:px-8 lg:px-11;
+    }
+
+    /* ---------- filter panel ---------- */
+    .listing-panel {
+        @apply mx-auto max-w-[1500px] rounded-xl border border-cream bg-cream-light p-3 shadow-sm;
+    }
+    .mobile-toggle {
+        @apply flex items-center gap-2 text-sm text-brown;
+    }
+    .clear-btn {
+        @apply inline-flex shrink-0 items-center gap-2 text-xs text-ashen transition-colors hover:text-brown;
+    }
+    .clear-btn-active {
+    @apply text-brown;
+    }
+    .filter-list {
+        @apply mt-4 flex flex-col gap-3 md:mt-0 md:flex-row md:items-start md:gap-6;
+    }
+    /* same height as .filter-trigger so it lines up with the top row */
+    .filter-actions {
+        @apply hidden h-10 shrink-0 items-center gap-4 md:flex;
+    }
+    .action-btn {
+        @apply rounded-full bg-cream px-4 py-2 text-xs text-brown transition-colors hover:bg-cream-light disabled:cursor-not-allowed disabled:opacity-50;
+    }
+    .filter-item {
+        @apply flex min-w-0 flex-col md:flex-1;
+    }
+    .filter-trigger {
+        @apply flex h-10 w-full items-center justify-between rounded-full border border-silver bg-cream-light px-4 text-xs transition-colors hover:border-brown;
+    }
+    .filter-chips {
+        @apply flex flex-wrap items-center justify-start gap-1.5 px-1 pt-2 pb-1;
+    }
+    .chip {
+        @apply rounded-full border px-3 py-1 text-xs transition-colors;
+    }
+    .chip-idle {
+        @apply border-silver bg-transparent text-dark-brown hover:border-brown;
+    }
+    .chip-active {
+        @apply border-brown bg-brown text-white;
+    }
+    .arrow {
+        @apply h-3 w-3 shrink-0 transition-transform duration-300;
+    }
+
+    /* ---------- smooth open/close ----------
+       Animates height by transitioning grid rows from 0fr to 1fr. */
+    .smooth-collapse {
+        @apply invisible grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity,visibility] duration-300 ease-out;
+    }
+    .smooth-collapse[data-open="true"] {
+        @apply visible grid-rows-[1fr] opacity-100;
+    }
+    .smooth-collapse-inner {
+        @apply min-h-0 min-w-0 overflow-hidden;
+    }
+    /* keep it always open from the md breakpoint up (desktop) */
+    .smooth-collapse-md-open {
+        @apply md:visible md:grid-rows-[1fr] md:opacity-100;
+    }
+
+    /* ---------- product grid + card ---------- */
+    .listing-grid {
+        @apply mx-auto mt-5 grid max-w-[1500px] grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5 md:mt-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5;
+    }
+    .listing-empty {
+        @apply py-16 text-center text-sm text-ashen;
+    }
+    .product-card {
+        @apply relative min-w-0 rounded-xl bg-cream p-2;
+    }
+    .product-media {
+        @apply relative aspect-3/4 w-full overflow-hidden rounded-lg bg-cream-light;
+    }
+    .product-img {
+        @apply absolute inset-0 block h-full w-full;
+    }
+    .heart-btn {
+        @apply absolute left-2 top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-white/80 text-ashen transition-colors;
+    }
+    .heart-btn-active {
+        @apply text-red-600;
+    }
+    .product-title {
+        @apply mt-2 line-clamp-1 text-[10px] font-bold leading-5 text-dark-brown sm:text-xs;
+    }
+    .product-meta {
+        @apply mt-0.5 line-clamp-1 text-[9px] text-ashen;
+    }
+
+    /* ---------- pagination ---------- */
+    .pagination {
+        @apply mx-auto mt-6 flex max-w-[1500px] flex-wrap items-center justify-center gap-3 pb-5 text-xs;
+    }
+    .page-arrow {
+        @apply flex h-7 w-7 items-center justify-center rounded-full border border-silver disabled:opacity-40;
+    }
+    .page-num {
+        @apply h-7 min-w-7 rounded-full hover:bg-cream;
+    }
+    .page-num-active {
+        @apply bg-brown text-white hover:bg-brown;
+    }
+    .page-form {
+        @apply flex items-center gap-2 text-ashen;
+    }
+    .page-input {
+        @apply w-12 rounded border border-silver bg-transparent px-2 py-1 text-center text-dark-brown outline-none;
+    }
+    .page-submit {
+        @apply rounded-full bg-brown px-3 py-1 text-white;
+    }
+}
+
+@layer components {
+    /* cards that can be picked (build-your-style page) */
+    .product-card-selectable {
+        @apply cursor-pointer border-2 border-transparent transition-all has-focus-visible:border-brown;
+    }
+    .product-card-selected {
+        @apply border-brown shadow-md;
+    }
+    .select-badge {
+        @apply absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-brown text-white shadow;
+    }
+}
+.page-input {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+.page-input::-webkit-outer-spin-button,
+.page-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}

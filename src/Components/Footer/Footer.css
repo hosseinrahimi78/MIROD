@@ -1,0 +1,79 @@
+@import "tailwindcss";
+li {
+  @apply hover:cursor-pointer;
+}
+@reference "../../General.css";
+.footer-layout {
+  @apply flex flex-col md:flex-row-reverse md:items-center
+         md:justify-between md:gap-8
+         md:w-[90%] md:m-auto;
+}
+.footer-brand {
+  @apply flex flex-col justify-center items-center gap-6
+         w-[90%] m-auto
+         md:m-0 md:w-auto md:items-end md:gap-3;
+}
+.footer-logo {
+  @apply text-cream text-4xl md:text-3xl font-felix;
+}
+.footer-tagline {
+  @apply text-silver text-center font-nazanin text-xl
+       md:text-right md:text-base;
+}
+.footer-socials {
+  @apply flex justify-around items-center w-full
+         md:w-auto md:justify-end md:gap-3 md:mt-4;
+}
+
+.footer-social-icon {
+  @apply bg-brown w-10 h-10 p-2 rounded-full
+         border border-cream;
+}
+
+.footer-social-icon img {
+  @apply w-full h-full object-contain;
+}
+.footer-links-container {
+  @apply font-nazanin flex text-silver justify-around items-center
+         my-4 md:my-0 md:flex-1 md:flex-row-reverse
+         md:items-start md:justify-center md:gap-24;
+}
+.footer-links {
+  @apply flex flex-col items-center text-silver gap-2
+         md:items-end md:gap-3 md:text-sm;
+}
+.footer-links-title {
+  @apply text-3xl md:text-xl md:text-cream md:mb-1;
+}
+.footer-newsletter {
+  @apply flex flex-col items-end justify-center gap-2
+         w-[90%] m-auto md:m-0 md:w-auto md:justify-start md:gap-6;
+}
+.footer-newsletter-text {
+  @apply text-silver flex flex-col items-end gap-2 text-end
+         md:text-xs md:gap-6;
+}
+.footer-newsletter-title {
+  @apply text-cream text-2xl md:text-xl;
+}
+.footer-email-form {
+  @apply relative flex items-center w-70 h-8 rounded-full
+         border border-gray-400 shadow-md font-nazanin
+         self-center md:self-end md:w-60;
+}
+.footer-email-button {
+  @apply absolute left-1 h-6 bg-brown rounded-full
+         text-cream px-4;
+}
+.footer-email-input {
+  @apply w-full h-full rounded-full border border-brown
+         pl-12 pr-4 text-right text-xs outline-none
+         bg-cream placeholder:text-brown/50;
+}
+.footer-divider {
+  @apply border-t w-[90%] border-silver m-auto my-2 md:mt-6;
+}
+.footer-copyright {
+  @apply w-[95%] m-auto font-inter text-white text-sm
+         text-center md:text-[10px];
+}
