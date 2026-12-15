@@ -15,7 +15,8 @@ const toApi = (row) => ({
     id: row.id,
     status: row.status,
     name: row.name,
-    subtitle: `${row.category} | ${row.occasion}`, // the grey line on the Trend cards
+    // the grey line on the Trend cards (the age is written only when it is not an adult style)
+    subtitle: [row.category, row.age !== "بزرگسال" && row.age, row.occasion].filter(Boolean).join(" | "),
     summary: row.summary,
     description: row.description,
     tags: JSON.parse(row.tags),

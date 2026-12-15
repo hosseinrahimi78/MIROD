@@ -106,8 +106,8 @@ export function normalizeContent(payload) {
  * Analyze the generated image with a vision model and produce Persian
  * marketing content.
  */
-// [style-designer merge] optional second argument { gender: "male" | "female" } (default = original behaviour)
-export async function generatePersianContent(generatedImage, { gender } = {}) {
+// [style-designer merge] optional second argument { gender: "male" | "female", age: "adult" | "teen" | "child" } (default = original behaviour)
+export async function generatePersianContent(generatedImage, { gender, age } = {}) {
   assertOpenAIConfig();
 
   const model = process.env.GAPGPT_TEXT_MODEL;
@@ -135,11 +135,11 @@ export async function generatePersianContent(generatedImage, { gender } = {}) {
     completion = await client.chat.completions.create({
       model,
       messages: [
-        { role: "system", content: buildContentSystemPrompt({ gender }) },
+        { role: "system", content: buildContentSystemPrompt({ gender, age }) },
         {
           role: "user",
           content: [
-            { type: "text", text: buildContentUserPrompt({ gender }) },
+            { type: "text", text: buildContentUserPrompt({ gender, age }) },
             { type: "image_url", image_url: { url: dataUrl, detail: "high" } },
           ],
         },

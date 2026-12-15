@@ -57,7 +57,7 @@
 
     /* seasons */
     .season-check {
-        @apply inline-flex items-center gap-2 font-inter text-xs text-dark-brown;
+        @apply inline-flex items-center gap-2 font-inter text-xs text-dark-brown disabled:cursor-not-allowed disabled:opacity-60;
     }
 
     /* economic / luxury columns */

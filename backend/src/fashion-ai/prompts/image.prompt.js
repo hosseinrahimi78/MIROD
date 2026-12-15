@@ -1,28 +1,40 @@
+import { resolveAudience } from "./audience.js";
+
 /**
  * The image prompt is fully internal. The client never sends a prompt,
  * a garment category or styling instructions.
  */
-// [style-designer merge] optional { gender: "male" | "female" | "boy" | "girl" } added ("boy" / "girl" = teenagers).
+// [style-designer merge] optional { gender, age } added.
+//   gender: "male" | "female" | "boy" | "girl" ("boy" / "girl" = teenagers, the old way)
+//   age:    "adult" | "teen" | "child"   (see prompts/audience.js)
 // Called with no argument (or "male") it returns exactly the same text as before.
-export function buildFashionImagePrompt({ gender = "male" } = {}) {
-  const mens = { female: "women's", boy: "teen boys'", girl: "teen girls'" }[gender] ?? "men's";
-  const teen = gender === "boy" || gender === "girl";
+export function buildFashionImagePrompt({ gender = "male", age } = {}) {
+  const audience = resolveAudience({ gender, age });
+  const mens = audience.possessive;
+  const teen = audience.age === "teen";
+  const child = audience.age === "child";
+  const young = teen || child; // teenagers and children: catalog look, never "luxury"
   const model = {
-    female: "Create an elegant adult female fashion model.",
-    boy: "Create a natural, friendly teenage boy fashion model (a teenager of about 15 years old).",
-    girl: "Create a natural, friendly teenage girl fashion model (a teenager of about 15 years old).",
-  }[gender] ?? "Create a handsome adult male fashion model.";
-  const photography = teen
-    ? `Use modern ${mens} youth fashion catalog photography, bright natural studio lighting, detailed fabric textures, natural garment folds, and a clean neutral background.`
-    : `Use luxury ${mens} fashion campaign photography, premium fashion magazine editorial aesthetics, professional studio lighting, realistic skin texture, detailed fabric textures, natural garment folds, and a sophisticated neutral background.`;
+    "male-adult": "Create a handsome adult male fashion model.",
+    "female-adult": "Create an elegant adult female fashion model.",
+    "male-teen": "Create a natural, friendly teenage boy fashion model (a teenager of about 15 years old).",
+    "female-teen": "Create a natural, friendly teenage girl fashion model (a teenager of about 15 years old).",
+    "male-child": "Create a natural, cheerful young boy model (a child of about 7 years old).",
+    "female-child": "Create a natural, cheerful young girl model (a child of about 7 years old).",
+  }[`${audience.sex}-${audience.age}`];
+  const photography = child
+    ? `Use bright, friendly kids' fashion catalog photography for ${mens} clothing, soft natural studio lighting, detailed fabric textures, natural garment folds, and a clean neutral background.`
+    : teen
+      ? `Use modern ${mens} youth fashion catalog photography, bright natural studio lighting, detailed fabric textures, natural garment folds, and a clean neutral background.`
+      : `Use luxury ${mens} fashion campaign photography, premium fashion magazine editorial aesthetics, professional studio lighting, realistic skin texture, detailed fabric textures, natural garment folds, and a sophisticated neutral background.`;
   return [
-    `You are a professional ${teen ? "" : "luxury "}${mens} fashion stylist, fashion designer, and commercial fashion photographer.`,
+    `You are a professional ${young ? "" : "luxury "}${mens} fashion stylist, fashion designer, and commercial fashion photographer.`,
     "",
     "Analyze ALL uploaded reference images.",
     "",
     "Every uploaded image represents one or more fashion-related items or visual styling references.",
     "",
-    `Your task is to understand the clothing items and combine them into one coordinated, premium ${mens} fashion outfit.`,
+    `Your task is to understand the clothing items and combine them into one coordinated, ${child ? "comfortable, age-appropriate" : "premium"} ${mens} fashion outfit.`,
     "",
     "Identify the available garments, footwear, and accessories.",
     "",
@@ -59,13 +71,17 @@ export function buildFashionImagePrompt({ gender = "male" } = {}) {
     "",
     model,
     "",
-    "Use a natural, confident expression and an elegant standing pose.",
+    child
+      ? "Use a natural, cheerful expression and a relaxed, friendly standing pose."
+      : "Use a natural, confident expression and an elegant standing pose.",
     "",
     "Show the complete outfit from head to toe.",
     "",
-    ...(teen
+    ...(young
       ? [
-          "Keep the photograph wholesome and age-appropriate: a relaxed, friendly pose and ordinary everyday styling, wearing the garments exactly as shown in the reference images.",
+          child
+            ? "Keep the photograph wholesome and age-appropriate: a relaxed, friendly, playful pose and ordinary everyday styling, wearing the garments exactly as shown in the reference images. The child must be fully and modestly dressed in the outfit."
+            : "Keep the photograph wholesome and age-appropriate: a relaxed, friendly pose and ordinary everyday styling, wearing the garments exactly as shown in the reference images.",
           "",
         ]
       : []),

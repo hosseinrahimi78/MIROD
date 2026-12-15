@@ -131,8 +131,8 @@ function extractImagePayload(response) {
  * Generate one fashion editorial image from any number of reference images.
  * Returns { buffer, mimeType } and never writes to the filesystem.
  */
-// [style-designer merge] optional second argument { gender: "male" | "female" } (default = original behaviour)
-export async function generateFashionImage(referenceImages, { gender } = {}) {
+// [style-designer merge] optional second argument { gender: "male" | "female", age: "adult" | "teen" | "child" } (default = original behaviour)
+export async function generateFashionImage(referenceImages, { gender, age } = {}) {
   assertOpenAIConfig();
 
   const model = process.env.GAPGPT_IMAGE_MODEL;
@@ -160,7 +160,7 @@ export async function generateFashionImage(referenceImages, { gender } = {}) {
   const request = {
     model,
     image: files,
-    prompt: buildFashionImagePrompt({ gender }),
+    prompt: buildFashionImagePrompt({ gender, age }),
     n: 1,
     size: process.env.DEFAULT_IMAGE_SIZE || "1024x1024",
     quality: process.env.DEFAULT_IMAGE_QUALITY || "low",

@@ -7,8 +7,8 @@ import "./Listing.css";
 
 /*
   Props
-  - filters: [{ name, title, field, options, className?, allLabel?, allowDeselect? }]
-  - values:  { [name]: selectedValue }
+  - filters: [{ name, title, field, options, className?, allLabel?, allowDeselect?, multi? }]
+  - values:  { [name]: selectedValue }   (an array for the filters with multi: true)
   - onChange(name, value), onClear()
   - closedDirection: arrow direction when a dropdown is closed ("left" | "down")
   - showClear: show the "clear filters" button (default true)
@@ -93,6 +93,7 @@ export function FilterBar({
                                 onChange={(value) => onChange(filter.name, value)}
                                 allLabel={filter.allLabel}
                                 allowDeselect={filter.allowDeselect}
+                                multi={filter.multi}
                                 closedDirection={closedDirection}
                                 className={filter.className}
                             >

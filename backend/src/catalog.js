@@ -3,6 +3,7 @@
 // if you add a category in src/data/buildFilters.js, the backend knows it too.
 // (If you ever move the backend to its own repo, copy that file here and fix this import.)
 import {
+    ageOptions,
     detailGroups,
     genderOptions,
     materials,
@@ -11,7 +12,27 @@ import {
     colors,
 } from "../../src/data/buildFilters.js";
 
-export { genderOptions, materials, seasons, styles, colors };
+export { ageOptions, genderOptions, materials, seasons, styles, colors };
+
+/*
+  Who a product is for = a gender (آقا / خانوم) + an age group (بزرگسال / نوجوان / کودک), both can have several ticks.
+  The first version of the website had ONE list: آقا / خانوم / پسر / دختر, where پسر / دختر meant the teenage look.
+  This turns an old list into the new two lists (used for old rows of the database and for old requests).
+*/
+const legacyGenders = { آقا: ["آقا", "بزرگسال"], خانوم: ["خانوم", "بزرگسال"], پسر: ["آقا", "نوجوان"], دختر: ["خانوم", "نوجوان"] };
+
+export const hasLegacyGender = (list) => list.some((item) => item === "پسر" || item === "دختر");
+
+export function splitLegacyGenders(list) {
+    const genders = new Set();
+    const ages = new Set();
+    for (const item of list) {
+        const [gender, age] = legacyGenders[item] ?? [];
+        if (gender) genders.add(gender);
+        if (age) ages.add(age);
+    }
+    return { genders: [...genders], ages: [...ages] };
+}
 
 // [{ mainCategory: "لباس", options: ["تی‌شرت و پولوشرت ...", ...] }, ...]
 export const categoryGroups = detailGroups
@@ -64,11 +85,12 @@ const colorAliases = {
     کرمی: "کرم",
     بژ: "کرم",
     قهوهای: "قهوه‌ای",
-    آبی: "فیروزه‌ای",
     فیروزهای: "فیروزه‌ای",
+    طوسی: "خاکستری",
+    سورمهای: "سرمه‌ای",
 };
 
-// "مشکی" or "#000000" -> "#000000". Anything else (e.g. سرمه‌ای) -> null (kept only as text)
+// "مشکی" or "#000000" -> "#000000". A color that is not in the list -> null (kept only as text)
 export function findColorHex(typed) {
     const text = String(typed ?? "").trim();
     const byHex = colors.find((color) => color.hex.toLowerCase() === text.toLowerCase());

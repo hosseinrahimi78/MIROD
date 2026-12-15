@@ -14,6 +14,11 @@ export function requireAdmin(req, res, next) {
     const expected = Buffer.from(config.adminKey);
     const ok = sent.length === expected.length && crypto.timingSafeEqual(sent, expected);
 
-    if (!ok) return res.status(401).json({ error: "اجازه‌ی دسترسی ندارید." });
+    if (!ok) {
+        return res.status(401).json({
+            error: "اجازه‌ی دسترسی ندارید؛ مقدار VITE_ADMIN_KEY در فرانت باید با ADMIN_KEY بک‌اند یکی باشد.",
+            code: "UNAUTHORIZED",
+        });
+    }
     next();
 }

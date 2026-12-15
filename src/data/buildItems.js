@@ -7,12 +7,13 @@ import shoe from "../assets/images/items/shoe.png";
 import { subOptions } from "./buildFilters";
 
 // ---------- DUMMY DATA (replace with your API later) ----------
-// Each item: id, name, subtitle, image, mainCategory, subCategory, gender, season (array),
+// Each item: id, name, subtitle, image, mainCategory, subCategory, gender, age (array), season (array),
 //            style, material, color (hex)
 const allSeasons = ["بهار", "تابستان", "پاییز", "زمستان", "چهارفصل"];
 
 const make = (id, name, image, mainCategory, subCategory, gender, seasons, style, material, color, tags) => ({
     id, name, image, mainCategory, subCategory, gender, style, material, color,
+    age: ["بزرگسال"], // the dummy items are for adults (the real products get this from the admin form)
     season: seasons.includes("چهارفصل") ? allSeasons : seasons, // "all seasons" matches every season
     subtitle: tags.map((tag) => `#${tag}`).join(" "),
     fit: "contain",

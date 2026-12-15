@@ -5,25 +5,30 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { AiError, describePicture, makeOutfitImage } from "./ai.js";
-import { matchOption } from "./catalog.js";
+import { ageOptions, matchOption } from "./catalog.js";
 import { config } from "./config.js";
 import { HttpError } from "./errors.js";
 import { isAllowedImage } from "./upload.js";
 
 // The values of the Trend page filters. Keep in sync with src/data/styleProducts.js
 // (that file imports pictures, so the backend cannot import it like it does with buildFilters.js).
+// The gender is only مردانه / زنانه; the age group is its own choice (for a child or a teenager,
+// مردانه means a boy and زنانه means a girl).
 export const trendOptions = {
-    categories: ["مردانه", "زنانه", "پسرانه", "دخترانه"],
+    categories: ["مردانه", "زنانه"],
+    ages: ageOptions, // بزرگسال / نوجوان / کودک (the same list as the website)
     seasons: ["بهار", "تابستان", "پاییز", "زمستان"],
     occasions: ["روزمره", "رسمی", "مهمانی", "اسپرت"],
     fits: ["معمولی", "آزاد"],
 };
 
-// Trend wording -> product wording. پسرانه / دخترانه are the teenage looks.
-const genderOfCategory = { مردانه: "آقا", زنانه: "خانوم", پسرانه: "پسر", دخترانه: "دختر" };
-// Trend wording -> the word the AI code (src/fashion-ai) uses for the model
-const aiGenderOfCategory = { مردانه: "male", زنانه: "female", پسرانه: "boy", دخترانه: "girl" };
-const ageOfCategory = (category) => (category === "پسرانه" || category === "دخترانه" ? "نوجوان" : "بزرگسال");
+// Trend wording -> product wording
+const genderOfCategory = { مردانه: "آقا", زنانه: "خانوم" };
+// Trend wording -> the words the AI code (src/fashion-ai) uses for the model
+const aiGenderOfCategory = { مردانه: "male", زنانه: "female" };
+const aiAgeOfAge = { بزرگسال: "adult", نوجوان: "teen", کودک: "child" };
+// for texts: a boy / girl for a child or a teenager, a man / woman for an adult
+const audienceWord = (category, age) => (age === "بزرگسال" ? category : category === "مردانه" ? "پسرانه" : "دخترانه");
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const shuffle = (list) => list.map((item) => [Math.random(), item]).sort((a, b) => a[0] - b[0]).map(([, item]) => item);
 
@@ -40,10 +45,13 @@ const slots = [
 // does a product (gender: "آقا", "خانوم", a list, or null = unknown) fit this gender?
 const fitsGender = (own, wanted) => own === null || (Array.isArray(own) ? own.includes(wanted) : own === wanted);
 
-function tryOutfit(products, category, season) {
+// the age groups of a product are always a list (see products.js). A product for adults is never used for a child.
+const fitsAge = (own, wanted) => own.includes(wanted);
+
+function tryOutfit(products, category, age, season) {
     const gender = genderOfCategory[category];
     // a product with no gender fits everyone
-    const pool = products.filter((p) => fitsGender(p.gender, gender) && p.season.includes(season));
+    const pool = products.filter((p) => fitsGender(p.gender, gender) && fitsAge(p.age, age) && p.season.includes(season));
 
     const chosen = [];
     const missing = []; // the required kinds that have no product
@@ -66,25 +74,41 @@ function tryOutfit(products, category, season) {
             if (usedTypes.size === slot.count) break;
         }
     }
-    return missing.length ? { missing, category, season } : { items: chosen, category, season };
+    return missing.length ? { missing, category, age, season } : { items: chosen, category, age, season };
 }
 
-// hints = { category?, season?, occasion? }, anything missing is chosen automatically
+// hints = { category?, age?, season?, occasion? }, anything missing is chosen automatically
 export function pickOutfit(products, hints) {
+    if (products.length === 0) {
+        throw new HttpError(422, "هنوز هیچ محصولی در پایگاه داده نیست؛ اول چند محصول اضافه کنید.", "NO_PRODUCTS");
+    }
+    // a clear message when the chosen age group has no product at all (the most common mistake for kids)
+    if (hints.age && !products.some((p) => fitsAge(p.age, hints.age))) {
+        throw new HttpError(
+            422,
+            `برای رده سنی «${hints.age}» هیچ محصولی در پایگاه داده نیست؛ در فرم افزودن محصول، «${hints.age}» را برای محصولات مناسب تیک بزنید یا رده سنی را روی «خودکار» بگذارید.`,
+            "NO_PRODUCTS_FOR_AGE"
+        );
+    }
+
     const categories = hints.category ? [hints.category] : trendOptions.categories;
+    const ages = hints.age ? [hints.age] : trendOptions.ages;
     const seasons = hints.season ? [hints.season] : trendOptions.seasons;
-    const combos = shuffle(categories.flatMap((category) => seasons.map((season) => [category, season])));
+    const combos = shuffle(
+        categories.flatMap((category) => ages.flatMap((age) => seasons.map((season) => [category, age, season])))
+    );
 
     let closest; // the combination that was nearest to working, to tell the admin what is missing
-    for (const [category, season] of combos) {
-        const outfit = tryOutfit(products, category, season);
+    for (const [category, age, season] of combos) {
+        const outfit = tryOutfit(products, category, age, season);
         if (outfit.items) return outfit;
         if (!closest || outfit.missing.length < closest.missing.length) closest = outfit;
     }
     throw new HttpError(
-        400,
-        `برای ساخت استایل ${closest.category} در فصل ${closest.season} محصول کافی نیست؛ این دسته‌ها محصولی ندارند: ${closest.missing.join("، ")}. ` +
-            "محصولات بیشتری اضافه کنید (در فرم، فصل و جنسیت محصول را درست انتخاب کنید) یا فصل و جنسیت دیگری را امتحان کنید."
+        422,
+        `برای ساخت استایل ${closest.category} (${closest.age}) در فصل ${closest.season} محصول کافی نیست؛ این دسته‌ها محصولی ندارند: ${closest.missing.join("، ")}. ` +
+            "محصولات بیشتری اضافه کنید (در فرم، جنسیت، رده سنی و فصل محصول را درست انتخاب کنید) یا مقدارهای دیگری را امتحان کنید.",
+        "NOT_ENOUGH_PRODUCTS"
     );
 }
 
@@ -118,14 +142,15 @@ function occasionFromStyle(items) {
 
 // no AI: build the text from what we know about the products
 function textFromRules(outfit, occasion = occasionFromStyle(outfit.items)) {
-    const genderWord = outfit.category;
+    const genderWord = audienceWord(outfit.category, outfit.age);
+    const ageNote = outfit.age === "بزرگسال" ? "" : ` (رده سنی ${outfit.age})`;
     const styleWord = outfit.items.find((p) => p.style)?.style?.replace(/\s*\(.*\)/, "");
     const names = outfit.items.map((p) => p.name);
     return {
         name: `استایل ${styleWord ? styleWord + " " : ""}${genderWord}`,
         summary: `ست کامل ${genderWord} شامل ${names.join("، ")}`,
         description:
-            `این استایل ${genderWord} برای فصل ${outfit.season} و مناسبت ${occasion ?? occasionFromStyle(outfit.items)} انتخاب شده است. ` +
+            `این استایل ${genderWord}${ageNote} برای فصل ${outfit.season} و مناسبت ${occasion ?? occasionFromStyle(outfit.items)} انتخاب شده است. ` +
             `قطعات این ست عبارت‌اند از: ${names.join("، ")}. ` +
             `همه‌ی قطعه‌ها از محصولات فروشگاه انتخاب شده‌اند و با هم ست می‌شوند.`,
         tags: [outfit.season, occasion, styleWord].filter(Boolean),
@@ -134,9 +159,9 @@ function textFromRules(outfit, occasion = occasionFromStyle(outfit.items)) {
     };
 }
 
-async function describe(outfit, occasion, picture, gender) {
+async function describe(outfit, occasion, picture, audience) {
     try {
-        return { ...readAiText(await describePicture(picture, gender)), writtenBy: "ai" };
+        return { ...readAiText(await describePicture(picture, audience)), writtenBy: "ai" };
     } catch (err) {
         console.error("Describing the style failed, using the rules instead:", err.message);
         return { ...textFromRules(outfit, occasion), writtenBy: "rules" };
@@ -156,12 +181,13 @@ const readPhoto = async (product) => {
 */
 export async function makeStyle(products, hints) {
     const outfit = pickOutfit(products, hints);
-    const gender = aiGenderOfCategory[outfit.category];
+    // who the model in the picture is: a man / woman, a teenage boy / girl or a young boy / girl (see fashion-ai/prompts)
+    const audience = { gender: aiGenderOfCategory[outfit.category], age: aiAgeOfAge[outfit.age] };
 
-    const picture = await makeOutfitImage(await Promise.all(outfit.items.map(readPhoto)), gender);
-    if (!isAllowedImage(picture.buffer)) throw new AiError("عکس ساخته‌شده معتبر نبود؛ دوباره تلاش کنید.");
+    const picture = await makeOutfitImage(await Promise.all(outfit.items.map(readPhoto)), audience);
+    if (!isAllowedImage(picture.buffer)) throw new AiError("عکس ساخته‌شده معتبر نبود؛ دوباره تلاش کنید.", "AI_NO_IMAGE");
 
-    const written = await describe(outfit, hints.occasion, picture, gender);
+    const written = await describe(outfit, hints.occasion, picture, audience);
 
     return {
         picture: picture.buffer,
@@ -172,7 +198,7 @@ export async function makeStyle(products, hints) {
             description: written.description,
             tags: written.tags,
             category: outfit.category,
-            age: ageOfCategory(outfit.category),
+            age: outfit.age,
             season: outfit.season,
             occasion: hints.occasion ?? written.occasion ?? occasionFromStyle(outfit.items),
             fit: written.fit ?? "معمولی",

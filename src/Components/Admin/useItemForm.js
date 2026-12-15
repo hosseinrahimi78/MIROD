@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { subOptions } from "../../data/buildFilters";
+import { ageOptions, colors, genderOptions, materials, seasons, styles, subOptions } from "../../data/buildFilters";
 import { digitsOnly } from "../Auth/validators";
 
 // "دسته بندی کلی" is chosen from this list (the sub-categories of the Build Style page)
 export const categoryOptions = Object.values(subOptions).flat();
 
 const emptyTier = () => ({ site: "", page: "", price: "" });
-const emptyItem = () => ({
-    name: "", category: "", genders: [], seasons: [], style: "", material: "", color: "",
+export const emptyItem = () => ({
+    name: "", category: "", genders: [], ages: [], seasons: [], style: "", material: "", color: "",
     economic: emptyTier(), luxury: emptyTier(),
 });
 
@@ -19,8 +19,18 @@ export function validateItem(values, photo) {
     if (!photo) errors.photo = "تصویر محصول را اضافه کنید.";
     if (values.name.trim().length < 2) errors.name = "لطفاً نام آیتم را وارد کنید.";
     if (!categoryOptions.includes(values.category)) errors.category = "لطفاً دسته بندی کلی را انتخاب کنید.";
-    if (values.genders.length === 0) errors.genders = "حداقل یکی از گزینه‌ها را انتخاب کنید.";
+    if (values.genders.length === 0) errors.genders = "حداقل یک جنسیت را انتخاب کنید.";
+    else if (!values.genders.every((gender) => genderOptions.includes(gender))) errors.genders = "مقدار جنسیت معتبر نیست.";
+    if (values.ages.length === 0) errors.ages = "حداقل یک رده سنی را انتخاب کنید.";
+    else if (!values.ages.every((age) => ageOptions.includes(age))) errors.ages = "مقدار رده سنی معتبر نیست.";
     if (values.seasons.length === 0) errors.seasons = "حداقل یک فصل را انتخاب کنید.";
+    else if (!values.seasons.every((season) => seasons.includes(season))) errors.seasons = "مقدار فصل معتبر نیست.";
+
+    // style, material and color are optional, but when filled they must be one of the menu items
+    // (so the Build page filters and the AI always get a known value)
+    if (values.style && !styles.includes(values.style)) errors.style = "سبک انتخاب‌شده در فهرست نیست.";
+    if (values.material && !materials.includes(values.material)) errors.material = "جنس پارچه انتخاب‌شده در فهرست نیست.";
+    if (values.color && !colors.some((color) => color.value === values.color)) errors.color = "رنگ انتخاب‌شده در فهرست نیست.";
 
     ["economic", "luxury"].forEach((tier) => {
         const tierErrors = {};

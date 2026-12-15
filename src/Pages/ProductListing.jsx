@@ -8,20 +8,23 @@ import { useListing } from "../Components/Listing/useListing";
 import { ageOptions, products, styleFilters } from "../data/styleProducts";
 import "../Components/Listing/Listing.css";
 
-// /trends           -> everything
-// /trends?age=کودک  -> opens with the age filter already set (used by the home page buttons)
+// /trends                        -> everything
+// /trends?age=کودک                -> opens with the age filter already set
+// /trends?age=کودک,نوجوان         -> several ages (used by the home page button)
+// (all three ages = no age filter, the same as "همه")
 export function ProductListing() {
     const [searchParams] = useSearchParams();
-    const ageParam = searchParams.get("age");
-    const initialAge = ageOptions.includes(ageParam) ? ageParam : "";
+    const wanted = (searchParams.get("age") ?? "").split(",").map((age) => age.trim());
+    const valid = ageOptions.filter((age) => wanted.includes(age)); // also removes unknown words and duplicates
+    const initialAges = valid.length === ageOptions.length ? [] : valid;
 
     // key: when the address changes, the page starts again with the new starting filter
-    return <ListingContent key={initialAge} initialAge={initialAge} />;
+    return <ListingContent key={initialAges.join(",")} initialAges={initialAges} />;
 }
 
-function ListingContent({ initialAge }) {
+function ListingContent({ initialAges }) {
     const [addedStyles, setAddedStyles] = useState([]); // styles the admin kept (from the backend)
-    const listing = useListing([...addedStyles, ...products], styleFilters, 15, initialAge ? { age: initialAge } : {});
+    const listing = useListing([...addedStyles, ...products], styleFilters, 15, initialAges.length ? { age: initialAges } : {});
 
     useEffect(() => {
         let cancelled = false;
@@ -39,8 +42,8 @@ function ListingContent({ initialAge }) {
                 onChange={listing.setFilter}
                 onClear={listing.clearFilters}
                 // when a filter comes preselected, show it so the user sees what is applied
-                defaultOpenFilters={initialAge ? ["age"] : []}
-                defaultMobileOpen={Boolean(initialAge)}
+                defaultOpenFilters={initialAges.length ? ["age"] : []}
+                defaultMobileOpen={initialAges.length > 0}
             />
 
             <ProductGrid

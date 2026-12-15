@@ -1,6 +1,10 @@
 // Reads the styles that the admin kept (they are saved in the backend database).
 const API = import.meta.env.VITE_API_URL ?? "";
 
+// Old styles in the database can still say پسرانه / دخترانه. The gender filter only has مردانه / زنانه now
+// (the age is a separate filter), so the old words are turned into the new ones.
+const legacyGender = { "پسرانه": "مردانه", "دخترانه": "زنانه" };
+
 // Returns the styles in the same shape as the dummy ones in data/styleProducts.js
 export async function fetchStyles() {
     const response = await fetch(`${API}/api/styles`);
@@ -9,6 +13,7 @@ export async function fetchStyles() {
 
     return styles.map((style) => ({
         ...style,
+        category: legacyGender[style.category] ?? style.category,
         id: `db-${style.id}`, // so it can never be the same id as a dummy style (1, 2, 3 ...)
         image: `${API}${style.image}`,
         href: `/outfit/${style.id}`, // the card opens the outfit page of this style

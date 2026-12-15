@@ -2,7 +2,10 @@
 // `field` = the key on each product that the filter is compared with (see data/buildItems.js).
 
 export const mainOptions = ["لباس", "شلوار", "کفش", "اکسسوری"];
-export const genderOptions = ["آقا", "خانوم", "پسر", "دختر"]; // پسر / دختر = the teenage look
+// Who an item is for = a gender + an age group (both can be ticked more than once, e.g. a hoodie for teens AND adults).
+// The first version had "پسر / دختر" for the teenage look; that is now gender "آقا / خانوم" + age "نوجوان".
+export const genderOptions = ["آقا", "خانوم"];
+export const ageOptions = ["بزرگسال", "نوجوان", "کودک"]; // also used by the Trend page (data/styleProducts.js) and the backend
 
 export const subOptions = {
     clothes: [
@@ -17,6 +20,14 @@ export const subOptions = {
         "کاپشن و پافر",
         "بارانی و ترنچ‌کت",
         "پالتو و اورکت",
+        // ---- added later (keep adding at the end: the old items are used by their number) ----
+        "مانتو و روپوش",
+        "تاپ، رکابی و کراپ‌تاپ",
+        "لباس مجلسی، سارافون و پیراهن بلند",
+        "جلیقه و وست",
+        "گرمکن و ست ورزشی",
+        "شنل، پانچو و کیمونو",
+        "سرهمی، اورال و رامپر",
     ],
     pants: [
         "شلوار جین (دنیم)",
@@ -25,6 +36,9 @@ export const subOptions = {
         "شلوار کارگو و اسلش",
         "شلوارک و برمودا",
         "دامن و لگینگ",
+        // ---- added later ----
+        "شلوار گرمکن و جاگر",
+        "شلوار پلازو و دمپا",
     ],
     shoes: [
         "کفش رسمی و مجلسی (آکسفورد، دربی)",
@@ -32,6 +46,10 @@ export const subOptions = {
         "اسنیکرز و کتانی روزمره",
         "بوت، نیم‌بوت و بوت چلسی",
         "صندل و دمپایی تابستانی",
+        // ---- added later ----
+        "کفش ورزشی و رانینگ",
+        "کفش پاشنه‌دار و پمپ",
+        "کفش تخت و بالرین",
     ],
     accessories: [
         "کیف (دوشی، دستی، کوله‌پشتی، کیف پول)",
@@ -41,12 +59,25 @@ export const subOptions = {
         "کلاه، شال‌گردن و دستکش",
         "اقلام رسمی: کراوات، پاپیون، پوشت (دستمال جیب)، دکمه سردست",
         "زیورآلات (دستبند، گردنبند، انگشتر)",
+        // ---- added later ----
+        "تل سر، هدبند، کش و گیره مو",
+        "روسری و شال",
+        "جوراب",
+        "گوشواره و سنجاق سینه",
     ],
 };
 
 export const seasons = ["بهار", "تابستان", "پاییز", "زمستان", "چهارفصل"];
-export const styles = ["کژوال (روزمره)", "اسمارت‌کژوال", "کلاسیک و رسمی", "اولد مانی (Quiet Luxury)", "استریت‌استایل", "ورزشی"];
-export const materials = ["نخ‌پنبه", "کتان و لینن", "جین (دنیم)", "پشم و بافت", "چرم طبیعی", "ابریشم"];
+export const styles = [
+    "کژوال (روزمره)", "اسمارت‌کژوال", "کلاسیک و رسمی", "اولد مانی (Quiet Luxury)", "استریت‌استایل", "ورزشی",
+    // ---- added later ----
+    "مجلسی و میهمانی", "مینیمال", "بوهو (Boho)", "کودکانه و شاد",
+];
+export const materials = [
+    "نخ‌پنبه", "کتان و لینن", "جین (دنیم)", "پشم و بافت", "چرم طبیعی", "ابریشم",
+    // ---- added later (accessories and shoes also need their own materials) ----
+    "ساتن", "مخمل", "پلی‌استر و الیاف مصنوعی", "چرم مصنوعی", "فلز و استیل", "سایر",
+];
 
 // order = right to left on screen
 export const colors = [
@@ -60,6 +91,19 @@ export const colors = [
     { value: "#00e5ff", label: "فیروزه‌ای", hex: "#00e5ff" },
     { value: "#ff1fb4", label: "صورتی", hex: "#ff1fb4" },
     { value: "#c500ff", label: "بنفش", hex: "#c500ff" },
+    // ---- added later ----
+    { value: "#9e9e9e", label: "خاکستری", hex: "#9e9e9e" },
+    { value: "#1f2a5a", label: "سرمه‌ای", hex: "#1f2a5a" },
+    { value: "#1e5bff", label: "آبی", hex: "#1e5bff" },
+    { value: "#ff8a00", label: "نارنجی", hex: "#ff8a00" },
+];
+
+// The sub-categories grouped by their main category (used by the admin dropdown "دسته بندی کلی")
+export const categoryGroups = [
+    { title: "لباس", options: subOptions.clothes },
+    { title: "شلوار", options: subOptions.pants },
+    { title: "کفش", options: subOptions.shoes },
+    { title: "اکسسوری", options: subOptions.accessories },
 ];
 
 // The long checklist (accordion). Groups with the same `field` are joined with OR.
@@ -74,17 +118,19 @@ export const detailGroups = [
     { key: "color", title: "رنگ", field: "color", type: "colors", options: colors },
 ];
 
-// The three dropdowns of the filter bar.
+// The dropdowns of the filter bar.
 // className uses `order` because the design lists them differently on mobile and desktop.
 export const barFilters = [
-    { name: "main", title: "دسته‌بندی اصلی", field: "mainCategory", options: mainOptions, allLabel: null, allowDeselect: true, className: "order-1 md:order-3" },
-    { name: "gender", title: "جنسیت", field: "gender", options: genderOptions, allLabel: null, allowDeselect: true, className: "order-2" },
-    { name: "detail", title: "دسته‌بندی جزئی", className: "order-3 md:order-1" },
+    { name: "main", title: "دسته‌بندی اصلی", field: "mainCategory", options: mainOptions, allLabel: null, allowDeselect: true, className: "order-1 md:order-4" },
+    { name: "gender", title: "جنسیت", field: "gender", options: genderOptions, allLabel: null, allowDeselect: true, className: "order-2 md:order-2" },
+    // multi: several ages can be ticked, "همه" = no filter (the same as the age filter of the Trend page)
+    { name: "age", title: "رده سنی", field: "age", options: ageOptions, multi: true, className: "order-3 md:order-3" },
+    { name: "detail", title: "دسته‌بندی جزئی", className: "order-4 md:order-1" },
 ];
 
-// What useListing needs: the two chip filters + one multi filter per checklist group.
+// What useListing needs: the chip filters of the bar (the ones that look at a product field)
+// + one multi filter per checklist group.
 export const listingFilters = [
-    barFilters[0],
-    barFilters[1],
+    ...barFilters.filter((filter) => filter.field),
     ...detailGroups.map((group) => ({ name: group.key, field: group.field, multi: true })),
 ];

@@ -1,12 +1,15 @@
+import { resolveAudience } from "./audience.js";
+
 /**
  * Persian marketing prompt. The generated fashion image is the only visual
  * source for the copy, not the original reference images.
  */
 
-// [style-designer merge] optional { gender: "male" | "female" | "boy" | "girl" } added to both functions ("boy" / "girl" = teenagers).
+// [style-designer merge] optional { gender, age } added to both functions
+// (gender: "male" | "female" | "boy" | "girl", "boy" / "girl" = teenagers; age: "adult" | "teen" | "child", see prompts/audience.js).
 // With no argument (or "male") the text is exactly the same as before.
-export function buildContentSystemPrompt({ gender = "male" } = {}) {
-  const mens = { female: "women's", boy: "teen boys'", girl: "teen girls'" }[gender] ?? "men's";
+export function buildContentSystemPrompt({ gender = "male", age } = {}) {
+  const mens = resolveAudience({ gender, age }).possessive;
   return [
     `You are a senior Persian (Farsi) copywriter for a premium ${mens} fashion brand.`,
     "You write natural, elegant, commercially useful Persian fashion copy.",
@@ -18,10 +21,9 @@ export function buildContentSystemPrompt({ gender = "male" } = {}) {
   ].join(" ");
 }
 
-export function buildContentUserPrompt({ gender = "male" } = {}) {
-  const mens = { female: "women's", boy: "teen boys'", girl: "teen girls'" }[gender] ?? "men's";
-  const person = { female: "woman", boy: "teenage boy", girl: "teenage girl" }[gender] ?? "man";
-  const titleWord = { female: "زنانه", boy: "پسرانه", girl: "دخترانه" }[gender] ?? "مردانه";
+export function buildContentUserPrompt({ gender = "male", age } = {}) {
+  const audience = resolveAudience({ gender, age });
+  const { possessive: mens, person, titleWord } = audience;
   return [
     `Analyze the generated ${mens} fashion editorial image in this message.`,
     `The image shows one ${person} wearing one coordinated outfit. Describe that outfit and nothing else.`,
@@ -40,6 +42,7 @@ export function buildContentUserPrompt({ gender = "male" } = {}) {
     "- Do not claim that any item is available for purchase.",
     "- Do not mention economic options, discounts or purchasing conditions.",
     "- Do not repeat the same sentence pattern in the description.",
+    ...(audience.age === "child" ? ["- Describe only the clothing and the styling, never the child's body or appearance."] : []),
     "",
     "JSON shape to return:",
     "{",

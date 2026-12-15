@@ -6,7 +6,7 @@ import buildIcon from "../../assets/icons/home/quick-build.png";
 import smartIcon from "../../assets/icons/home/quick-smart.png";
 
 const cards = [
-    { to: `/trends?age=${encodeURIComponent("کودک")}`, icon: kidsIcon, title: "استایل بچگانه", text: "ترند لباس های کودک و نوجوان" },
+    { to: `/trends?age=${encodeURIComponent("کودک,نوجوان")}`, icon: kidsIcon, title: "استایل بچگانه", text: "ترند لباس های کودک و نوجوان" },
     { to: "/trends", icon: trendIcon, title: "استایل ترند", text: "از استایل های آماده ما ایده بگیرید" },
     { to: "/build", icon: buildIcon, title: "ساخت استایل", text: "ترکیب لباس ها به دلخواه" },
     { to: "/smart", icon: smartIcon, title: "پیشنهاد هوشمند", text: "بر اساس عکس یا سلیقه شما" },

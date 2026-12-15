@@ -30,7 +30,7 @@ export function TextField({ label, icon, required, error, valid, ...inputProps }
     return (
         <div className="field">
             {label && <FieldLabel htmlFor={id} icon={icon} required={required}>{label}</FieldLabel>}
-            <div className={`field-box ${error ? "field-box-error" : ""}`}>
+            <div className={`field-box ${error ? "field-box-error" : ""} ${inputProps.disabled ? "field-box-disabled" : ""}`}>
                 <input id={id} className="field-input" aria-invalid={Boolean(error)} {...inputProps} />
                 {error && <img src={icons.warning} alt="" className="field-status" />}
                 {!error && valid && <img src={icons.check} alt="" className="field-status" />}
@@ -70,8 +70,17 @@ export function NumberField({ label, icon, unit, value, onChange, onBlur, error,
     );
 }
 
-/* Custom dropdown (a native <select> can't have the hover style from the design). */
-export function SelectField({ label, icon, value, options, onChange, placeholder = "انتخاب کنید" }) {
+// an option can be a plain string or { value, label, hex } (hex shows a color dot)
+const normalizeOption = (option) => (typeof option === "string" ? { value: option, label: option } : option);
+
+/*
+  Custom dropdown (a native <select> can't have the hover style from the design).
+  - options: the list, OR
+  - groups: [{ title, options }] a long list split under small headings
+  - disabled: the dropdown can't be opened (locked form)
+  A long list scrolls inside the dropdown.
+*/
+export function SelectField({ label, icon, value, options = [], groups, onChange, placeholder = "انتخاب کنید", disabled = false }) {
     const [open, setOpen] = useState(false);
     const wrapRef = useRef(null);
 
@@ -90,6 +99,31 @@ export function SelectField({ label, icon, value, options, onChange, placeholder
         };
     }, [open]);
 
+    // a locked dropdown must never stay open
+    const isOpen = open && !disabled;
+
+    const everyOption = (groups ? groups.flatMap((group) => group.options) : options).map(normalizeOption);
+    const selected = everyOption.find((option) => option.value === value);
+
+    const renderOption = (rawOption) => {
+        const option = normalizeOption(rawOption);
+        return (
+            <li key={option.value} role="option" aria-selected={option.value === value}>
+                <button
+                    type="button"
+                    className={`select-option ${option.value === value ? "select-option-active" : ""}`}
+                    onClick={() => {
+                        onChange(option.value);
+                        setOpen(false);
+                    }}
+                >
+                    {option.hex && <span className="select-swatch" style={{ backgroundColor: option.hex }} />}
+                    {option.label}
+                </button>
+            </li>
+        );
+    };
+
     return (
         <div className="field" ref={wrapRef}>
             <FieldLabel icon={icon}>{label}</FieldLabel>
@@ -98,34 +132,32 @@ export function SelectField({ label, icon, value, options, onChange, placeholder
                     type="button"
                     className="select-btn"
                     aria-haspopup="listbox"
-                    aria-expanded={open}
+                    aria-expanded={isOpen}
+                    disabled={disabled}
                     onClick={() => setOpen((current) => !current)}
                 >
-                    <span className={value ? "" : "text-ashen/50"}>{value || placeholder}</span>
+                    <span className={`flex min-w-0 items-center gap-2 ${value ? "" : "text-ashen/50"}`}>
+                        {selected?.hex && <span className="select-swatch" style={{ backgroundColor: selected.hex }} />}
+                        <span className="truncate">{selected?.label ?? (value || placeholder)}</span>
+                    </span>
                     {/* image points left when closed, down when open */}
                     <img
                         src={icons.chevronBlack}
                         alt=""
-                        className={`h-3 w-3 transition-transform duration-200 ${open ? "-rotate-90" : ""}`}
+                        className={`h-3 w-3 shrink-0 transition-transform duration-200 ${isOpen ? "-rotate-90" : ""}`}
                     />
                 </button>
 
-                {open && (
+                {isOpen && (
                     <ul role="listbox" className="select-list">
-                        {options.map((option) => (
-                            <li key={option} role="option" aria-selected={option === value}>
-                                <button
-                                    type="button"
-                                    className={`select-option ${option === value ? "select-option-active" : ""}`}
-                                    onClick={() => {
-                                        onChange(option);
-                                        setOpen(false);
-                                    }}
-                                >
-                                    {option}
-                                </button>
-                            </li>
-                        ))}
+                        {groups
+                            ? groups.flatMap((group) => [
+                                  <li key={`group-${group.title}`} role="presentation" className="select-group">
+                                      {group.title}
+                                  </li>,
+                                  ...group.options.map(renderOption),
+                              ])
+                            : options.map(renderOption)}
                     </ul>
                 )}
             </div>

@@ -44,7 +44,12 @@
         @apply border-red-500 bg-red-50;
     }
     .field-input {
-        @apply h-11 w-full min-w-0 bg-transparent font-inter text-sm text-dark-brown outline-none placeholder:text-ashen/50 read-only:text-ashen;
+        @apply h-11 w-full min-w-0 bg-transparent font-inter text-sm text-dark-brown outline-none placeholder:text-ashen/50 read-only:text-ashen disabled:cursor-not-allowed disabled:text-ashen;
+    }
+    /* a locked field (e.g. the smart item form: only the AI may fill it) */
+    .field-box-disabled,
+    .field-box-disabled:focus-within {
+        @apply border-silver/40 bg-cream;
     }
     .field-unit {
         @apply shrink-0 border-r border-silver/60 pr-2 font-inter text-[11px] text-ashen;
@@ -58,13 +63,21 @@
 
     /* ---------- dropdown ---------- */
     .select-btn {
-        @apply flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-silver/60 bg-cream-light px-3 font-inter text-sm text-dark-brown transition-colors hover:border-brown;
+        @apply flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-silver/60 bg-cream-light px-3 font-inter text-sm text-dark-brown transition-colors hover:border-brown disabled:cursor-not-allowed disabled:border-silver/40 disabled:bg-cream disabled:text-ashen disabled:hover:border-silver/40;
     }
+    /* a long list scrolls inside the dropdown */
     .select-list {
-        @apply absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-xl border border-silver/60 bg-white shadow-md;
+        @apply absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-xl border border-silver/60 bg-white shadow-md;
     }
     .select-option {
-        @apply block w-full px-3 py-2 text-right font-inter text-sm text-dark-brown outline-none hover:bg-cream focus:bg-cream;
+        @apply flex w-full items-center gap-2 px-3 py-2 text-right font-inter text-sm text-dark-brown outline-none hover:bg-cream focus:bg-cream;
+    }
+    /* small heading between the groups of a long list */
+    .select-group {
+        @apply bg-cream px-3 py-1.5 font-inter text-[11px] font-bold text-brown;
+    }
+    .select-swatch {
+        @apply h-4 w-4 shrink-0 rounded-full border border-silver/60;
     }
     .select-option-active {
         @apply bg-cream font-bold;

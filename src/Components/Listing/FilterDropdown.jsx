@@ -17,6 +17,7 @@ export function FilterDropdown({
     onChange,
     allLabel,
     allowDeselect,
+    multi = false,
     closedDirection = "left",
     className = "",
     children,
@@ -45,6 +46,7 @@ export function FilterDropdown({
                         onChange={onChange}
                         allLabel={allLabel}
                         allowDeselect={allowDeselect}
+                        multi={multi}
                     />
                 )}
             </Collapse>

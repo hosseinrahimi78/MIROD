@@ -4,7 +4,9 @@ import trend3 from "../assets/images/trends/trend3.png";
 import trend4 from "../assets/images/trends/trend4.png";
 import trend5 from "../assets/images/trends/trend5.png";
 
-export const ageOptions = ["بزرگسال", "نوجوان", "کودک"];
+import { ageOptions } from "./buildFilters"; // one list of ages for the whole project (the backend reads it too)
+
+export { ageOptions };
 const baseProducts = [
     { id: 1, name: "استایل اسپرت کژوال مردانه", category: "مردانه", age: "بزرگسال", occasion: "روزمره", season: "بهار", fit: "معمولی", image: trend1 },
     { id: 2, name: "استایل الگانـت پاییزه با بارانی زنانه", category: "زنانه", age: "بزرگسال", occasion: "رسمی", season: "پاییز", fit: "آزاد", image: trend2 },
@@ -21,12 +23,16 @@ export const products = Array.from({ length: 4 }, (_, group) =>
     baseProducts.map((product) => ({
         ...product,
         id: product.id + group * baseProducts.length,
-        subtitle: `${product.category} | ${product.occasion}`,
+        subtitle: [product.category, product.age !== "بزرگسال" && product.age, product.occasion].filter(Boolean).join(" | "),
     }))
 ).flat();
+// Gender has only two options: the age filter already says whether the style is for a child, a teenager or an adult.
+// (For kids and teens, مردانه = boy and زنانه = girl.)
+export const genderFilterOptions = ["مردانه", "زنانه"];
 export const styleFilters = [
-    { name: "gender", title: "جنسیت", field: "category", options: ["مردانه", "زنانه", "پسرانه", "دخترانه"] },
-    { name: "age", title: "رده سنی", field: "age", options: ageOptions },
+    { name: "gender", title: "جنسیت", field: "category", options: genderFilterOptions },
+    // multi: the user can tick several ages at once (see FilterChips)
+    { name: "age", title: "رده سنی", field: "age", options: ageOptions, multi: true },
     { name: "season", title: "فصل", field: "season", options: ["بهار", "تابستان", "پاییز", "زمستان"] },
     { name: "occasion", title: "مناسبت", field: "occasion", options: ["روزمره", "رسمی", "مهمانی", "اسپرت"] },
 ];
