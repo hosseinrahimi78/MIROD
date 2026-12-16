@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { HttpError } from "../errors.js";
-import { createProduct, deleteProduct, listProducts } from "../products.js";
+import { createProduct, deleteProduct, listProducts, listProductsPage } from "../products.js";
+import { readPageQuery } from "../pagination.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import { deletePhoto, isAllowedImage, receivePhoto, savePhoto } from "../upload.js";
 import { validateProduct } from "../validate.js";
@@ -13,6 +14,12 @@ const flat = (error) => (typeof error === "string" ? [error] : Object.values(err
 // GET /api/products -> every product (the Build Style page filters them itself)
 productsRouter.get("/", (req, res) => {
     res.json(listProducts());
+});
+
+// GET /api/products/page?limit=30&before=<id>&q=<text> -> one page of the list for the admin panel
+// answer: { total, items, hasMore }. A long list is never loaded at once.
+productsRouter.get("/page", (req, res) => {
+    res.json(listProductsPage(readPageQuery(req.query)));
 });
 
 // POST /api/products -> add one product (form with a photo)

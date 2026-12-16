@@ -71,6 +71,7 @@ import warning from "./ui/warning-red.png";
 import cloudUpload from "./ui/cloud-computing.png";
 import imagePlus from "./ui/new-pic.png";
 import imageSparkle from "./ui/addpictureBrown.png";
+import imageSparkleGray from "./ui/addpictureGray.png";
 import gallery from "./ui/gallery.png";
 import lightbulb from "./ui/lightbulb.png";
 import infoBrown from "./ui/info2.png";
@@ -98,5 +99,5 @@ export const icons = {
     sun, briefcase, wine, female, male,
     // ui
     avatar, cameraBrown, check, warning, cloudUpload, imagePlus,
-    imageSparkle, gallery, lightbulb, infoBrown, save, starWhite,
+    imageSparkle, imageSparkleGray, gallery, lightbulb, infoBrown, save, starWhite,
 };

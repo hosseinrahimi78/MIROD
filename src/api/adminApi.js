@@ -162,3 +162,31 @@ export const keepStyle = (id) => apiRequest(`/api/styles/${id}/keep`, { method: 
 
 // The admin does not like it: delete the style and its picture.
 export const discardStyle = (id) => apiRequest(`/api/styles/${id}`, { method: "DELETE" });
+
+// ---------- the two lists of the admin panel ----------
+// A long list is never loaded at once: the backend sends 30 at a time, newest first.
+//   before = the id of the last one we already have (the next page starts after it), q = the text of the search box.
+// The answer is { total, items, hasMore }; total counts everything that matches the search.
+const pageQuery = ({ before, q, limit = 30 }) => {
+    const query = new URLSearchParams({ limit });
+    if (before) query.set("before", before);
+    if (q) query.set("q", q);
+    return query.toString();
+};
+
+// every picture: `thumb` is the small copy for the lists, `image` the original (used if the small one fails)
+const withPictureUrls = (page) => ({
+    ...page,
+    items: page.items.map((item) => ({ ...item, thumbUrl: `${API}${item.thumb}`, imageUrl: `${API}${item.image}` })),
+});
+
+export const fetchProductsPage = (options) => apiRequest(`/api/products/page?${pageQuery(options)}`).then(withPictureUrls);
+export const fetchStylesPage = (options) => apiRequest(`/api/styles/page?${pageQuery(options)}`).then(withPictureUrls);
+
+// delete one product (and its photo). The styles made from it keep working: the outfit page skips the missing product.
+export const deleteProduct = (id) => apiRequest(`/api/products/${id}`, { method: "DELETE" });
+// delete a style that is already on the Trend page (a draft that was not sent is deleted with discardStyle)
+export const deleteStyle = discardStyle;
+
+// the product or style is already gone (deleted from another tab...): for a delete, that is the same as success
+export const isGone = (error) => ["STYLE_NOT_FOUND", "PRODUCT_NOT_FOUND", "NOT_FOUND"].includes(error?.code);

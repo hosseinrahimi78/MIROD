@@ -1,5 +1,6 @@
 // Everything that talks to the "styles" table.
 import { db } from "./db.js";
+import { likePattern } from "./pagination.js";
 
 const insertStatement = db.prepare(`
     INSERT INTO styles (name, summary, description, tags, category, age, season, occasion, fit, image, product_ids, written_by)
@@ -26,6 +27,7 @@ const toApi = (row) => ({
     occasion: row.occasion,
     fit: row.fit,
     image: `/uploads/${row.image}`,
+    thumb: `/thumbs/${row.image}`, // a small copy for the lists (see thumbs.js)
     productIds: JSON.parse(row.product_ids),
     propertiesBy: row.written_by,
     createdAt: row.created_at,
@@ -55,6 +57,28 @@ export const getStyle = (id) => {
 };
 
 export const listStyles = (status) => selectByStatus.all(status).map(toApi);
+
+/*
+  One page of the published styles for the admin panel (same idea as listProductsPage in products.js):
+  limit, before (an id: only older styles), q (a text to find in the name, texts, gender, age, season, occasion, fit or tags).
+  Returns { total, items, hasMore }.
+*/
+const searchColumns = ["name", "summary", "description", "category", "age", "season", "occasion", "fit", "tags"];
+export function listStylesPage({ limit, before, q }) {
+    const where = ["status = 'published'"];
+    const params = {};
+    if (q) {
+        where.push(`(${searchColumns.map((column) => `${column} LIKE @q ESCAPE '\\'`).join(" OR ")})`);
+        params.q = likePattern(q);
+    }
+    const total = db.prepare(`SELECT COUNT(*) AS n FROM styles WHERE ${where.join(" AND ")}`).get(params).n;
+
+    const pageWhere = [...where, ...(before ? ["id < @before"] : [])];
+    const rows = db
+        .prepare(`SELECT * FROM styles WHERE ${pageWhere.join(" AND ")} ORDER BY id DESC LIMIT @limit`)
+        .all({ ...params, ...(before ? { before } : {}), limit: limit + 1 });
+    return { total, items: rows.slice(0, limit).map(toApi), hasMore: rows.length > limit };
+}
 
 // draft -> published. Returns the style, or null when there is no draft with this id.
 export function publishStyle(id) {

@@ -5,6 +5,7 @@ import { errorHandler, notFound } from "./middleware/errorHandler.js";
 import { catalogRouter } from "./routes/catalog.js";
 import { productsRouter } from "./routes/products.js";
 import { stylesRouter } from "./routes/styles.js";
+import { thumbsRouter } from "./thumbs.js";
 
 export const app = express();
 
@@ -21,6 +22,9 @@ app.use(
         setHeaders: (res) => res.set("X-Content-Type-Options", "nosniff"),
     })
 );
+
+// small copies of the photos for the lists: http://localhost:3001/thumbs/<name>
+app.use("/thumbs", thumbsRouter);
 
 app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use("/api/catalog", catalogRouter);

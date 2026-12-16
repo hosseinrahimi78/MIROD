@@ -98,6 +98,16 @@ export const colors = [
     { value: "#ff8a00", label: "نارنجی", hex: "#ff8a00" },
 ];
 
+// One-piece garments: ONE of these is a whole outfit body (it covers the top AND the bottom), so "create style"
+// needs no separate top or pants with it (a dress + shoes + accessories is a complete style).
+// A skirt is NOT one-piece: it is a bottom (group شلوار) and needs a top.
+export const onePieceCategories = [
+    "کت و شلوار کامل",
+    "لباس مجلسی، سارافون و پیراهن بلند",
+    "گرمکن و ست ورزشی",
+    "سرهمی، اورال و رامپر",
+];
+
 // The sub-categories grouped by their main category (used by the admin dropdown "دسته بندی کلی")
 export const categoryGroups = [
     { title: "لباس", options: subOptions.clothes },

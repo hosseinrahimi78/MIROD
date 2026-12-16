@@ -1,78 +1,321 @@
 @reference "../../General.css";
 
+/*
+  The admin panel. The sizes are measured from the Figma design (a 1920 px wide page):
+  page padding 40, two columns of 884 with a gap of 68, inputs 50 high, labels 22, checkbox rows 22,
+  buttons 60 / 50 high, list rows 200 high with a 131x180 picture. Under 1280 px the two columns become one.
+  The fields (.field, .field-box, .select-btn ...) are shared with the login and profile pages, so their
+  bigger admin size is set here under `.admin-page` and does not touch those pages.
+*/
 @layer components {
     .admin-page {
-        @apply min-h-screen bg-cream pb-10;
+        @apply min-h-screen bg-cream pb-10 font-inter text-black;
     }
+    .admin-heading {
+        @apply pb-8 pt-6 text-center font-inter text-3xl leading-[60px] text-dark-brown md:pb-14 md:pt-8 md:text-[40px];
+    }
+    .admin-columns {
+        @apply mx-auto grid w-full max-w-[1920px] grid-cols-1 gap-x-[68px] gap-y-8 px-4 md:px-10 xl:grid-cols-2;
+    }
+    .admin-column {
+        @apply flex min-w-0 flex-col gap-8 md:gap-16;
+    }
+
+    /* ---------- cards ---------- */
+    .admin-card {
+        @apply rounded-3xl border border-silver bg-cream-light p-5 md:p-10;
+    }
+    .admin-card-title {
+        @apply flex items-center gap-4 font-inter text-xl leading-10 text-black md:gap-5 md:text-[24px] 2xl:text-[28px];
+    }
+    .admin-card-icon {
+        @apply h-8 w-7 shrink-0 text-brown md:h-[42px] md:w-9;
+    }
+
+    /* the paddings of the two item cards, as measured in the design (the top of the smart one is bigger) */
+    .admin-card-item {
+        @apply md:pb-[18px];
+    }
+    .admin-card-manual {
+        @apply md:pt-[18px];
+    }
+    .admin-card-smart {
+        @apply md:pt-[37px];
+    }
+    .admin-card-style {
+        @apply md:py-[37px];
+    }
+
+    /* the top of an item card: the title and the first fields on the right, the picture on the left */
+    .item-top {
+        @apply flex flex-col gap-8 md:flex-row md:justify-between;
+    }
+    .item-fields {
+        @apply flex min-w-0 flex-col gap-[26px] md:w-[47.5%];
+    }
+    /* on a wide screen the title may be wider than the column (the font is wider than in the design): it grows to the
+       left and stays on one line. On a narrower screen it wraps inside the column (it must not go under the picture). */
+    .item-fields > .admin-card-title {
+        @apply mb-[16px] 2xl:w-max 2xl:max-w-none 2xl:whitespace-nowrap;
+    }
+    .item-image {
+        @apply mx-auto w-full max-w-[300px] shrink-0 md:mx-0 md:w-[37.2%];
+    }
+    /* two fields side by side */
+    .item-pairs {
+        @apply mt-[26px] grid grid-cols-1 gap-x-[4.7%] gap-y-[26px] md:grid-cols-2;
+    }
+
+    /* ---------- fields (bigger than on the login page) ---------- */
+    .admin-page .field {
+        @apply gap-[14px];
+    }
+    /* a row of tick boxes sits closer to its label than an input does */
+    .admin-page .check-field {
+        @apply gap-[8px] pb-1;
+    }
+    .admin-page .field-label {
+        @apply gap-2 text-[17px] leading-[30px] text-black md:text-[20px];
+    }
+    .admin-page .field-box,
+    .admin-page .select-btn {
+        @apply h-[50px] rounded-[10px] border-silver bg-cream-light px-[18px];
+    }
+    .admin-page .field-input {
+        @apply h-full text-[16px] text-black placeholder:text-[#a8a6a4] md:text-[19px];
+    }
+    .admin-page .select-btn {
+        @apply text-[16px] text-black md:text-[19px];
+    }
+    /* the arrow of the menus: bigger and darker than the small picture of the login page (see the design) */
+    .admin-page .select-btn img {
+        @apply hidden;
+    }
+    .admin-page .select-btn::after {
+        content: "";
+        @apply h-[22px] w-[12px] shrink-0 bg-contain bg-center bg-no-repeat transition-transform;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 22' fill='none' stroke='%23111' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2 2 11l8 9'/%3E%3C/svg%3E");
+    }
+    .admin-page .select-btn[aria-expanded="true"]::after {
+        transform: rotate(-90deg);
+    }
+    .admin-page .select-btn:disabled::after {
+        @apply hidden;
+    }
+    .admin-page .select-list {
+        @apply rounded-[10px] border-silver;
+    }
+    .admin-page .select-option {
+        @apply text-[16px] md:text-[18px];
+    }
+    /* a locked field (the smart form) looks like the others, only without the arrow and without the hand */
+    .admin-page .field-box-disabled,
+    .admin-page .field-box-disabled:focus-within,
+    .admin-page .select-btn:disabled {
+        @apply border-silver bg-cream-light;
+    }
+    .admin-page .field-input:disabled {
+        @apply text-black;
+    }
+    .admin-page .field-error {
+        @apply text-[13px];
+    }
+
+    /* tick boxes: gender, age, season */
+    .check-row {
+        @apply flex flex-wrap gap-x-6 gap-y-3 md:w-max md:flex-nowrap;
+    }
+    .season-check {
+        @apply inline-flex items-center gap-2 font-inter text-[14px] font-bold text-ashen disabled:cursor-not-allowed md:text-[15px];
+    }
+    .admin-page .check-box {
+        @apply h-[22px] w-[22px] rounded-[5px] border-2 border-ashen bg-transparent;
+    }
+    .admin-page .check-box-on {
+        @apply border-brown bg-brown;
+    }
+
+    /* economic / luxury columns */
+    .tiers {
+        @apply mt-[27px] grid border-t border-[#a8a6a4] md:grid-cols-2;
+    }
+    .tier {
+        @apply flex flex-col gap-[26px] pt-[16px];
+    }
+    .tier-title {
+        @apply text-center font-inter text-[17px] leading-[30px] text-black md:text-[22px];
+    }
+
+    /* ---------- buttons ---------- */
+    /* "ساخت محصول": the strong beige one at the top of the smart form */
+    .admin-build {
+        @apply flex h-[60px] w-full items-center justify-center rounded-full border-[3px] border-brown bg-[#f5e6cb] font-inter text-[18px] text-brown transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50 md:text-[22px];
+    }
+    /* "افزودن محصول": pale while the form is not complete (as in the design), strong when it can be added */
+    .admin-add {
+        @apply mt-[41px] flex h-[60px] w-full items-center justify-center rounded-full border-[3px] border-[#dbd2c8] bg-[#faf3e5] font-inter text-[18px] text-[#b8a491] transition-colors disabled:cursor-not-allowed md:text-[22px];
+    }
+    .admin-add-ready {
+        @apply border-brown bg-[#f5e6cb] text-brown hover:opacity-80;
+    }
+    .admin-btn-dark {
+        @apply flex h-[50px] w-full items-center justify-center rounded-full border-2 border-dark-brown bg-brown font-inter text-[18px] text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 md:text-[22px];
+    }
+    .admin-btn-outline {
+        @apply flex h-[50px] w-full items-center justify-center gap-2 rounded-full border-2 border-dark-brown bg-cream font-inter text-[18px] text-brown transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50 md:text-[22px];
+    }
+    /* "افزودن تصویر" under the picture of the manual form */
+    .admin-image-btn {
+        @apply mx-auto mt-[22px] flex h-[58px] w-[240px] max-w-full items-center justify-center gap-3 rounded-full border-2 border-brown bg-cream font-inter text-[18px] font-bold text-brown transition-opacity hover:opacity-80 md:text-[20px];
+    }
+    .admin-logout {
+        @apply mx-auto mt-10 flex h-[60px] w-full max-w-[600px] items-center justify-center rounded-full border-2 border-brown bg-[#f5e6cb] font-inter text-[20px] text-brown transition-opacity hover:opacity-80 md:text-[22px];
+    }
+    .admin-status {
+        @apply mt-4 text-center font-inter text-[14px] leading-6 text-green-700 md:text-[15px];
+    }
+    .admin-status-error {
+        @apply text-red-700;
+    }
+
+    /* ---------- the tall picture box ---------- */
+    .image-box {
+        @apply flex aspect-3/4 w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-[20px] border-[3px] border-silver bg-cream-light px-2 text-center font-inter text-[18px] font-bold text-[#a8a6a4] md:text-[22px];
+    }
+    .image-box-icon {
+        @apply h-20 w-20 md:h-[104px] md:w-[104px];
+    }
+    .admin-remove {
+        @apply absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-ashen/50 text-lg leading-none text-white transition-colors hover:bg-ashen/70;
+    }
+
+    /* ---------- the style builder ---------- */
+    .style-top {
+        @apply flex flex-col gap-8 md:flex-row md:justify-between;
+    }
+    .style-side {
+        @apply flex min-w-0 flex-col md:w-[52%];
+    }
+    .style-side > .admin-card-title {
+        @apply mb-[24px];
+    }
+    .style-panel {
+        @apply flex flex-col items-center gap-[14px] rounded-xl border border-silver bg-cream-light px-5 py-[18px] text-center font-inter text-[14px] leading-[22px] text-black md:text-[16px];
+    }
+    .style-panel .field {
+        @apply gap-[6px] text-start;
+    }
+    .style-panel .field-label {
+        @apply text-[14px] leading-[24px] md:text-[16px];
+    }
+    .style-panel .select-btn {
+        @apply h-10 rounded-[10px] px-3 text-[15px] md:text-[16px];
+    }
+    .style-build {
+        @apply flex h-[38px] w-[198px] max-w-full items-center justify-center rounded-full bg-brown font-inter text-[15px] text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 md:text-[17px];
+    }
+    .style-result {
+        @apply mt-4 rounded-xl border border-silver bg-cream-light p-4 text-start font-inter text-[14px] leading-6 text-ashen;
+    }
+    .style-actions {
+        @apply mt-10 flex flex-col gap-4 md:flex-row md:justify-between;
+    }
+    .style-actions > * {
+        @apply mx-auto w-full max-w-[286px];
+    }
+
+    /* ---------- the two lists ---------- */
+    /* The list never makes the page longer: its content is inside an absolute box that scrolls, and the card
+       only has a minimum height (so the two columns end at the same place and a long list just scrolls). */
+    .admin-list {
+        @apply relative min-h-[620px] flex-1 overflow-hidden rounded-3xl border border-silver bg-cream-light;
+    }
+    .admin-list-inner {
+        @apply absolute inset-0 flex flex-col;
+    }
+    .admin-list-head {
+        @apply flex flex-wrap items-center gap-x-5 gap-y-3 px-5 pb-8 pt-6 md:px-10 md:pt-8;
+    }
+    .admin-list-head .admin-card-title {
+        @apply me-auto;
+    }
+    .admin-list-count {
+        @apply font-inter text-[15px] text-ashen md:text-[16px];
+    }
+    .admin-search {
+        @apply flex h-10 w-full max-w-[230px] items-center gap-2 rounded-full border border-silver bg-cream px-3 text-ashen focus-within:border-brown;
+    }
+    .admin-search input {
+        @apply h-full min-w-0 flex-1 bg-transparent font-inter text-[15px] text-black outline-none placeholder:text-[#a8a6a4];
+    }
+    /* the blue x that Chrome puts in a search box does not belong to the design */
+    .admin-search input::-webkit-search-cancel-button {
+        -webkit-appearance: none;
+        appearance: none;
+        display: none;
+    }
+    .admin-list-line {
+        @apply mx-5 h-px shrink-0 bg-[#a8a6a4] md:mx-10;
+    }
+    .admin-list-scroll {
+        @apply min-h-0 flex-1 overflow-y-auto px-5 pb-10 pt-8 md:px-10;
+        scrollbar-width: thin;
+        scrollbar-color: #c9ad8b transparent;
+    }
+    .admin-row-list {
+        @apply flex flex-col gap-[30px];
+    }
+    .admin-row {
+        @apply flex min-h-[148px] items-center gap-4 rounded-[10px] bg-[#f6ead3] p-[10px] md:min-h-[200px] md:gap-10;
+    }
+    .admin-row-busy {
+        @apply pointer-events-none opacity-60;
+    }
+    .admin-row-thumb {
+        @apply h-[132px] w-[96px] shrink-0 overflow-hidden rounded-lg bg-white md:h-[180px] md:w-[131px];
+    }
+    .admin-row-thumb img {
+        @apply h-full w-full;
+    }
+    .admin-row-body {
+        @apply min-w-0 flex-1 break-words text-start font-inter text-[14px] leading-6 text-black md:text-[17px] md:leading-[29px];
+    }
+    .admin-row-name {
+        @apply mb-1 text-[18px] leading-8 md:text-[24px] md:leading-[41px];
+    }
+    .admin-row-parts {
+        @apply flex flex-wrap gap-x-5;
+    }
+    .admin-row-label {
+        @apply text-ashen;
+    }
+    .admin-row-action {
+        @apply flex shrink-0 items-center justify-center md:me-7;
+    }
+    .admin-row-delete {
+        @apply flex h-9 w-9 items-center justify-center text-brown transition-opacity hover:opacity-70 md:h-11 md:w-11;
+    }
+    .admin-row-confirm {
+        @apply flex flex-col items-stretch gap-2 text-center font-inter text-[13px] text-black md:text-[14px];
+    }
+    .admin-chip {
+        @apply rounded-full border-2 border-brown px-4 py-1.5 font-inter text-[13px] text-brown transition-opacity hover:opacity-80 disabled:opacity-50 md:text-[14px];
+    }
+    .admin-chip-danger {
+        @apply bg-brown text-white;
+    }
+    .admin-row-error {
+        @apply mt-1 text-[13px] leading-5 text-red-700;
+    }
+    .admin-list-note {
+        @apply py-6 text-center font-inter text-[15px] text-ashen;
+    }
+
+    /* the old header of the page (AdminHeader.jsx, not used by the new layout) */
     .admin-header {
         @apply grid grid-cols-3 items-center rounded-b-3xl bg-cream-light px-5 py-5 md:px-12;
     }
     .admin-title {
         @apply font-titr text-sm text-dark-brown md:text-2xl;
-    }
-    .admin-main {
-        @apply mx-auto mt-6 flex max-w-7xl flex-col gap-6 px-4 md:px-8;
-    }
-    .admin-grid {
-        @apply grid gap-6 lg:grid-cols-2;
-    }
-    .admin-card {
-        @apply rounded-2xl border border-silver/40 bg-cream-light p-5 md:p-8;
-    }
-    .admin-card-title {
-        @apply flex items-center gap-3 font-titr text-lg text-dark-brown md:text-xl;
-    }
-    .admin-grid-2 {
-        @apply mt-4 grid grid-cols-1 gap-4 md:grid-cols-2;
-    }
-
-    /* buttons */
-    .admin-btn {
-        @apply flex w-full items-center justify-center gap-2 rounded-full border-2 border-brown bg-[#f3e4cc] px-6 py-3 font-inter text-sm text-brown transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50;
-    }
-    .admin-btn-dark {
-        @apply flex w-full items-center justify-center gap-2 rounded-full border-2 border-brown bg-brown px-6 py-3 font-inter text-sm text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
-    }
-    .admin-btn-outline {
-        @apply flex w-full items-center justify-center gap-2 rounded-full border-2 border-brown bg-cream-light px-6 py-3 font-inter text-sm text-brown transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50;
-    }
-    .admin-status {
-        @apply mt-3 text-center font-inter text-xs text-green-700;
-    }
-
-    .admin-status-error {
-        @apply text-red-700;
-    }
-
-    /* image box */
-    .image-slot {
-        @apply w-full shrink-0 md:w-56;
-    }
-    .image-box {
-        @apply flex aspect-3/4 w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl border-2 border-silver/60 bg-cream-light px-2 text-center font-inter text-sm font-bold text-ashen/70;
-    }
-    .admin-remove {
-        @apply absolute right-2 top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-ashen/40 text-sm leading-none text-white transition-colors hover:bg-ashen/60;
-    }
-
-    /* seasons */
-    .season-check {
-        @apply inline-flex items-center gap-2 font-inter text-xs text-dark-brown disabled:cursor-not-allowed disabled:opacity-60;
-    }
-
-    /* economic / luxury columns */
-    .tiers {
-        @apply mt-6 grid border-t border-silver/50 pt-4 md:grid-cols-2;
-    }
-    .tier {
-        @apply flex flex-col gap-4 py-2;
-    }
-    .tier-title {
-        @apply font-inter text-sm text-dark-brown;
-    }
-
-    /* style builder */
-    .upload-panel {
-        @apply flex flex-col items-center gap-3 rounded-xl border border-silver/40 bg-cream-light p-5 text-center font-inter text-xs text-ashen;
     }
 }

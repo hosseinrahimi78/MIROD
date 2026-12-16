@@ -5,7 +5,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { AiError, describePicture, makeOutfitImage } from "./ai.js";
-import { ageOptions, matchOption } from "./catalog.js";
+import { ageOptions, matchOption, onePieceCategories } from "./catalog.js";
 import { config } from "./config.js";
 import { HttpError } from "./errors.js";
 import { isAllowedImage } from "./upload.js";
@@ -34,13 +34,14 @@ const shuffle = (list) => list.map((item) => [Math.random(), item]).sort((a, b) 
 
 // ---------- 1) choosing the products ----------
 
-// what an outfit needs: one top, one bottom, one pair of shoes (+ up to 2 accessories)
-const slots = [
-    { main: "لباس", required: true, count: 1 },
-    { main: "شلوار", required: true, count: 1 },
-    { main: "کفش", required: true, count: 1 },
-    { main: "اکسسوری", required: false, count: 2 },
-];
+/*
+  What an outfit needs:
+    - the BODY: either one top + one bottom, OR one one-piece garment (a dress, a jumpsuit, a full suit, a tracksuit set:
+      see onePieceCategories in src/data/buildFilters.js). A one-piece covers both, so no top or pants is added to it.
+    - one pair of shoes
+    - up to 2 accessories (optional, two different kinds, e.g. a bag + a headband)
+*/
+const isOnePiece = (product) => onePieceCategories.includes(product.subCategory);
 
 // does a product (gender: "آقا", "خانوم", a list, or null = unknown) fit this gender?
 const fitsGender = (own, wanted) => own === null || (Array.isArray(own) ? own.includes(wanted) : own === wanted);
@@ -52,28 +53,55 @@ function tryOutfit(products, category, age, season) {
     const gender = genderOfCategory[category];
     // a product with no gender fits everyone
     const pool = products.filter((p) => fitsGender(p.gender, gender) && fitsAge(p.age, age) && p.season.includes(season));
+    const ofKind = (main) => pool.filter((p) => p.mainCategory === main);
 
     const chosen = [];
-    const missing = []; // the required kinds that have no product
     let style; // after the first piece, prefer pieces with the same style so the outfit looks coherent
-    for (const slot of slots) {
-        const candidates = pool.filter((p) => p.mainCategory === slot.main);
-        if (candidates.length === 0) {
-            if (slot.required) missing.push(slot.main);
-            continue;
-        }
-        const sameStyle = candidates.filter((p) => p.style && p.style === style);
-        const options = shuffle(sameStyle.length ? sameStyle : candidates);
 
-        const usedTypes = new Set(); // two accessories must be different kinds (belt + watch, not 2 belts)
-        for (const product of options) {
+    // picks `count` products of different kinds (two accessories must differ: belt + watch, not 2 belts)
+    const take = (candidates, count) => {
+        const sameStyle = candidates.filter((p) => p.style && p.style === style);
+        const usedTypes = new Set();
+        for (const product of shuffle(sameStyle.length ? sameStyle : candidates)) {
             if (usedTypes.has(product.subCategory)) continue;
             usedTypes.add(product.subCategory);
             chosen.push(product);
             style ??= product.style;
-            if (usedTypes.size === slot.count) break;
+            if (usedTypes.size === count) break;
         }
+    };
+
+    const missing = []; // the required kinds that have no product
+
+    // 1) the body: a one-piece garment, or a top + a bottom
+    const tops = ofKind("لباس");
+    const bottoms = ofKind("شلوار");
+    const onePieces = tops.filter(isOnePiece);
+    const separateTops = tops.filter((p) => !isOnePiece(p));
+    const twoPieceWorks = separateTops.length > 0 && bottoms.length > 0;
+    // when both ways are possible, one of them is chosen randomly
+    const useOnePiece = onePieces.length > 0 && (!twoPieceWorks || Math.random() < 0.5);
+
+    if (useOnePiece) {
+        take(onePieces, 1);
+    } else if (twoPieceWorks) {
+        take(separateTops, 1);
+        take(bottoms, 1);
+    } else {
+        if (tops.length === 0) missing.push("لباس");
+        if (bottoms.length === 0) missing.push("شلوار");
+        if (missing.length === 0) missing.push("لباس");
     }
+
+    // 2) shoes (required)
+    const shoes = ofKind("کفش");
+    if (shoes.length === 0) missing.push("کفش");
+    else take(shoes, 1);
+
+    // 3) accessories (optional)
+    const accessories = ofKind("اکسسوری");
+    if (accessories.length > 0) take(accessories, 2);
+
     return missing.length ? { missing, category, age, season } : { items: chosen, category, age, season };
 }
 
@@ -107,7 +135,11 @@ export function pickOutfit(products, hints) {
     throw new HttpError(
         422,
         `برای ساخت استایل ${closest.category} (${closest.age}) در فصل ${closest.season} محصول کافی نیست؛ این دسته‌ها محصولی ندارند: ${closest.missing.join("، ")}. ` +
-            "محصولات بیشتری اضافه کنید (در فرم، جنسیت، رده سنی و فصل محصول را درست انتخاب کنید) یا مقدارهای دیگری را امتحان کنید.",
+            "محصولات بیشتری اضافه کنید (در فرم، جنسیت، رده سنی و فصل محصول را درست انتخاب کنید) یا مقدارهای دیگری را امتحان کنید." +
+            // the most common reason: a dress put in the wrong group
+            (closest.missing.some((kind) => kind === "لباس" || kind === "شلوار")
+                ? " اگر لباس یک‌تکه (پیراهن مجلسی، سارافون، سرهمی، ست ورزشی، کت و شلوار) اضافه کرده‌اید، دسته‌ی آن را از گروه «لباس» انتخاب کنید (مثلاً «لباس مجلسی، سارافون و پیراهن بلند»)؛ این‌ها هم جای لباس و هم جای شلوار را پر می‌کنند. «دامن» یک شلوار حساب می‌شود و یک لباس بالاتنه هم می‌خواهد."
+                : ""),
         "NOT_ENOUGH_PRODUCTS"
     );
 }

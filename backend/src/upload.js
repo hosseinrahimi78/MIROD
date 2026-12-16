@@ -4,6 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import multer from "multer";
 import { config } from "./config.js";
+import { deleteThumb } from "./thumbs.js";
 
 // the photo first stays in memory; it is written to disk only after everything else is valid
 export const receivePhoto = multer({
@@ -29,4 +30,8 @@ export async function savePhoto(buffer) {
     return fileName;
 }
 
-export const deletePhoto = (fileName) => fs.rm(path.join(config.uploadsDir, fileName), { force: true });
+// deletes the photo and its small copy (see thumbs.js)
+export async function deletePhoto(fileName) {
+    await fs.rm(path.join(config.uploadsDir, fileName), { force: true });
+    await deleteThumb(fileName);
+}

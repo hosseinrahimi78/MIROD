@@ -11,7 +11,7 @@ export function ImageBox({ photo, picker, icon, label, error }) {
         <img src={photo.url} alt="" className="h-full w-full object-cover" />
     ) : (
         <>
-            <img src={icon} alt="" className="h-14 w-14" />
+            <img src={icon} alt="" className="image-box-icon" />
             {label}
         </>
     );

@@ -14,6 +14,8 @@ export function buildFashionImagePrompt({ gender = "male", age } = {}) {
   const teen = audience.age === "teen";
   const child = audience.age === "child";
   const young = teen || child; // teenagers and children: catalog look, never "luxury"
+  // dresses and other one-piece garments: only for women's, boys' and girls' prompts (the adult men's prompt stays exactly as before)
+  const onePiece = !(audience.sex === "male" && audience.age === "adult");
   const model = {
     "male-adult": "Create a handsome adult male fashion model.",
     "female-adult": "Create an elegant adult female fashion model.",
@@ -43,6 +45,7 @@ export function buildFashionImagePrompt({ gender = "male", age } = {}) {
     "- T-shirts",
     "- Pants",
     "- Jeans",
+    ...(onePiece ? ["- Dresses, skirts and other one-piece garments (jumpsuits, rompers, full suits)"] : []),
     "- Coats",
     "- Jackets",
     "- Blazers",
@@ -66,6 +69,11 @@ export function buildFashionImagePrompt({ gender = "male", age } = {}) {
     "- If multiple images show the same garment from different angles, treat them as references for the same item rather than separate garments.",
     "- If an image contains a complete outfit, interpret it as a styling reference.",
     "- If some items cannot reasonably be combined, prioritize visual consistency and preserve their original appearance.",
+    ...(onePiece
+      ? [
+          "- If a reference image shows a one-piece garment (a dress, a jumpsuit, a romper, a full suit or a matching set), wear it as the main garment: do not add a separate top or bottom that is not in the reference images.",
+        ]
+      : []),
     "",
     "MODEL AND PHOTOGRAPHY:",
     "",

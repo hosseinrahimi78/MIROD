@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FieldError, SelectField, TextField } from "../Auth/Fields";
-import { icons } from "../../assets/icons";
 import { categoryGroups, colors, materials, styles } from "../../data/buildFilters";
+import { UserIcon } from "./AdminIcons";
 import { AgeChecks } from "./AgeChecks";
 import { GenderChecks } from "./GenderChecks";
 import { SeasonChecks } from "./SeasonChecks";
@@ -22,7 +22,8 @@ const menus = {
     color: { options: colors, placeholder: "رنگ را انتخاب کنید" },
 };
 
-const AI_FILLS = "بعد از «ساخت محصول» پر می‌شود";
+// the smart form shows "..." in every field: the AI fills them (see SmartItemCard.jsx)
+const AI_FILLS = "...";
 const placeholders = {
     smart: { name: AI_FILLS, field: AI_FILLS, menu: AI_FILLS, site: AI_FILLS, page: AI_FILLS, price: AI_FILLS },
     manual: {
@@ -91,7 +92,7 @@ function ItemField({ name, form, ph, locked }) {
 
 function PriceColumns({ form, ph, locked }) {
     const tiers = [
-        { key: "economic", title: "اقتصادی", className: "md:border-e md:border-silver/50 md:pe-5" },
+        { key: "economic", title: "اقتصادی", className: "md:border-e md:border-[#a8a6a4] md:pe-5" },
         { key: "luxury", title: "لوکس و برند", className: "md:ps-5" },
     ];
     const err = (tier, field) => (form.submitted ? form.errors[tier]?.[field] : "");
@@ -118,14 +119,17 @@ function PriceColumns({ form, ph, locked }) {
   topExtra: something above the first field (e.g. the "ساخت محصول" button)
   imageSlot: the picture column
   locked: nothing can be typed or chosen by hand (the smart card: only the AI fills the form)
-  blockReason: a text -> "افزودن محصول" shows it instead of adding (e.g. "press ساخت محصول first")
+  blockReason: a text -> "افزودن محصول" shows it instead of adding
+  onAdded: called after a product was saved (the lists of the page reload)
 */
-export function ItemCard({ title, variant, form, topExtra, imageSlot, onSubmit, locked = false, blockReason = "" }) {
+export function ItemCard({ title, variant, form, topExtra, imageSlot, onSubmit, onAdded, locked = false, blockReason = "" }) {
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState("");
     const [failed, setFailed] = useState(false);
     const layout = layouts[variant];
     const ph = placeholders[variant];
+    // the button is pale (as in the design) until the form is complete; it can still be pressed to see what is missing
+    const ready = !locked && !blockReason && Object.keys(form.errors).length === 0;
 
     const handleAdd = async () => {
         setMessage("");
@@ -141,9 +145,9 @@ export function ItemCard({ title, variant, form, topExtra, imageSlot, onSubmit, 
         form.setSubmitted(true);
         if (Object.keys(form.errors).length > 0) return;
 
-        if (!onSubmit) { // the smart card is not connected to a real AI yet
+        if (!onSubmit) {
             setFailed(true);
-            setMessage("افزودن از این بخش هنوز فعال نیست (هوش مصنوعی هنوز وصل نشده است).");
+            setMessage("افزودن از این بخش هنوز فعال نیست.");
             return;
         }
 
@@ -152,6 +156,7 @@ export function ItemCard({ title, variant, form, topExtra, imageSlot, onSubmit, 
             await onSubmit({ ...form.values, photo: form.photo.file });
             form.reset();
             setMessage("محصول با موفقیت اضافه شد.");
+            onAdded?.();
         } catch (error) {
             setFailed(true);
             setMessage(error.message);
@@ -161,27 +166,26 @@ export function ItemCard({ title, variant, form, topExtra, imageSlot, onSubmit, 
     };
 
     return (
-        <section className="admin-card">
-            <h2 className="admin-card-title">
-                <img src={icons.user} alt="" className="h-8 w-8" />
-                {title}
-            </h2>
-
-            <div className="mt-5 flex flex-col gap-5 md:flex-row">
-                <div className="flex min-w-0 flex-1 flex-col gap-4">
+        <section className={`admin-card admin-card-item admin-card-${variant}`}>
+            <div className="item-top">
+                <div className="item-fields">
+                    <h2 className="admin-card-title">
+                        <UserIcon className="admin-card-icon" />
+                        {title}
+                    </h2>
                     {topExtra}
                     {layout.top.map((name) => <ItemField key={name} name={name} form={form} ph={ph} locked={locked} />)}
                 </div>
-                <div className="image-slot">{imageSlot}</div>
+                <div className="item-image">{imageSlot}</div>
             </div>
 
-            <div className="admin-grid-2">
+            <div className="item-pairs">
                 {layout.rest.map((name) => <ItemField key={name} name={name} form={form} ph={ph} locked={locked} />)}
             </div>
 
             <PriceColumns form={form} ph={ph} locked={locked} />
 
-            <button type="button" className="admin-btn mt-6" onClick={handleAdd} disabled={saving}>
+            <button type="button" className={`admin-add ${ready ? "admin-add-ready" : ""}`} onClick={handleAdd} disabled={saving}>
                 {saving ? "در حال افزودن..." : "افزودن محصول"}
             </button>
             {message && <p role={failed ? "alert" : "status"} className={`admin-status ${failed ? "admin-status-error" : ""}`}>{message}</p>}

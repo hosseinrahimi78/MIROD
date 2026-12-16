@@ -8,9 +8,9 @@ export function CheckGroup({ label, options, value, onChange, error, disabled = 
         onChange(value.includes(option) ? value.filter((item) => item !== option) : [...value, option]);
 
     return (
-        <div className="field">
+        <div className="field check-field">
             <span className="field-label">{label}</span>
-            <div className="flex flex-wrap gap-x-4 gap-y-2">
+            <div className="check-row">
                 {options.map((option) => {
                     const checked = value.includes(option);
                     return (

@@ -2,8 +2,9 @@ import { Router } from "express";
 import { HttpError } from "../errors.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import { getProductsByIds, listProducts } from "../products.js";
+import { readPageQuery } from "../pagination.js";
 import { makeStyle, trendOptions } from "../styleBuilder.js";
-import { createStyle, deleteStyle, getStyle, listStyles, publishStyle } from "../styles.js";
+import { createStyle, deleteStyle, getStyle, listStyles, listStylesPage, publishStyle } from "../styles.js";
 import { deletePhoto, savePhoto } from "../upload.js";
 
 export const stylesRouter = Router();
@@ -25,6 +26,12 @@ stylesRouter.get("/drafts", requireAdmin, (req, res) => {
 });
 
 // GET /api/styles/:id -> one style of the Trend page with the products it is made of (the outfit page)
+// GET /api/styles/page?limit=30&before=<id>&q=<text> -> one page of the published styles for the admin panel
+// answer: { total, items, hasMore }. (This address must stay above "/:id".)
+stylesRouter.get("/page", (req, res) => {
+    res.json(listStylesPage(readPageQuery(req.query)));
+});
+
 stylesRouter.get("/:id", (req, res) => {
     const style = getStyle(readId(req));
     if (!style || style.status !== "published") throw new HttpError(404, "این استایل پیدا نشد.", "STYLE_NOT_FOUND");

@@ -1,6 +1,7 @@
 // Everything that talks to the "products" table lives here (save one, read all).
 import { db } from "./db.js";
 import { seasons as allSeasons } from "./catalog.js";
+import { likePattern } from "./pagination.js";
 
 const insertStatement = db.prepare(`
     INSERT INTO products (
@@ -54,6 +55,7 @@ function toApi(row) {
         name: row.name,
         subtitle: makeSubtitle(row, seasonList, ageList),
         image: `/uploads/${row.image}`,
+        thumb: `/thumbs/${row.image}`, // a small copy for the lists (see thumbs.js)
         mainCategory: row.main_category,
         subCategory: row.sub_category,
         // several ticked: a list, so the gender filter of the Build page finds it under each of them
@@ -98,6 +100,32 @@ export function createProduct(product, imageFileName) {
 }
 
 export const listProducts = () => selectAll.all().map(toApi);
+
+/*
+  One page of the list for the admin panel (a long list is never loaded at once).
+    limit  how many products
+    before only the products older than this id (null = start from the newest). An id is used instead of
+           "page 2" so a page does not shift when a product is added or deleted while the admin scrolls
+    q      a text to find in the name, category, style, material, color or the shops ("" = everything)
+  Returns { total, items, hasMore }; total counts everything that matches q.
+*/
+const searchColumns = ["name", "sub_category", "main_category", "style", "material", "color_name", "economic_site", "luxury_site"];
+export function listProductsPage({ limit, before, q }) {
+    const where = [];
+    const params = {};
+    if (q) {
+        where.push(`(${searchColumns.map((column) => `${column} LIKE @q ESCAPE '\\'`).join(" OR ")})`);
+        params.q = likePattern(q);
+    }
+    const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
+    const total = db.prepare(`SELECT COUNT(*) AS n FROM products ${whereSql}`).get(params).n;
+
+    const pageWhere = [...where, ...(before ? ["id < @before"] : [])];
+    const rows = db
+        .prepare(`SELECT * FROM products ${pageWhere.length ? `WHERE ${pageWhere.join(" AND ")}` : ""} ORDER BY id DESC LIMIT @limit`)
+        .all({ ...params, ...(before ? { before } : {}), limit: limit + 1 }); // one more than asked, to know if there is a next page
+    return { total, items: rows.slice(0, limit).map(toApi), hasMore: rows.length > limit };
+}
 
 // the products with these ids, in the same order (an id that does not exist is skipped)
 export function getProductsByIds(ids) {

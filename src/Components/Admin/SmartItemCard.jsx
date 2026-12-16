@@ -1,72 +1,27 @@
-import { useRef, useState } from "react";
-import { addProduct, analyzeItemPhoto } from "../../api/adminApi";
+import { useState } from "react";
 import { ImageBox } from "./ImageBox";
 import { ItemCard } from "./ItemCard";
 import { icons } from "../../assets/icons";
-import { useImagePicker } from "./useImagePicker";
-import { emptyItem, useItemForm, validateItem } from "./useItemForm";
+import { useItemForm } from "./useItemForm";
 
-// Until the real AI is connected (api/adminApi.js -> analyzeItemPhoto) it only returns a fixed example,
-// so adding from this card is switched off: a wrong product must not reach the database.
-// When the AI is real, change this to true.
-const AI_READY = false;
+const NOT_READY = "این بخش هنوز فعال نیست؛ هوش مصنوعی بعداً به آن وصل می‌شود.";
 
-// What the admin sees if the AI did not fill one of the required parts
-const fieldNames = { name: "نام آیتم", category: "دسته بندی کلی", genders: "جنسیت", ages: "رده سنی", seasons: "فصل", style: "سبک و استایل", material: "جنس پارچه", color: "رنگ بندی" };
+/*
+  The smart form is only a place for the AI. Nothing can be typed, chosen or uploaded by hand here:
+  later the "ساخت محصول" button will fill ALL the fields by itself (and the picture), then "افزودن محصول" adds the product.
+  Until the AI is connected the button only says so.
 
-// Pick a photo -> "ساخت محصول" asks the AI to fill ALL the fields -> check them -> "افزودن محصول".
-// Nothing in the form can be typed or chosen by hand (locked): only the AI fills it.
-export function SmartItemCard() {
-    const form = useItemForm();
-    const [building, setBuilding] = useState(false);
-    const [built, setBuilt] = useState(false); // true = the form was filled by the AI for the CURRENT photo
-    const [buildError, setBuildError] = useState("");
-    const buildRun = useRef(0); // lets us ignore an answer that comes back after the photo was changed
+  To connect it later:
+    1. in handleBuild: call the AI, then  form.setValues({ ...emptyItem(), ...answer })  and  form.setPhoto(...)
+       (the answer may only use the values of the menus in data/buildFilters.js; validateItem() checks it)
+    2. pass `blockReason=""` and `onSubmit={addProduct}` to the ItemCard, and `locked` stays as it is.
+  (api/adminApi.js still has analyzeItemPhoto, the example of such a call.)
+*/
+export function SmartItemCard({ onAdded }) {
+    const form = useItemForm(); // stays empty: the fields are locked
+    const [note, setNote] = useState("");
 
-    // a new or removed photo = the old AI answer no longer matches it, so the form is emptied
-    const handlePhotoChange = (photo) => {
-        buildRun.current += 1;
-        form.setValues(emptyItem());
-        form.setPhoto(photo);
-        form.setSubmitted(false); // no red "empty field" errors on a form the admin can't fill
-        setBuilt(false);
-        setBuildError("");
-        setBuilding(false);
-    };
-    const picker = useImagePicker(form.photo, handlePhotoChange);
-
-    const handleBuild = async () => {
-        const run = ++buildRun.current;
-        setBuilding(true);
-        setBuilt(false);
-        setBuildError("");
-        form.setSubmitted(false);
-        try {
-            const result = await analyzeItemPhoto(form.photo.file); // TODO: real AI
-            if (run !== buildRun.current) return; // the photo changed meanwhile
-
-            const values = { ...emptyItem(), ...result };
-            const missing = Object.keys(validateItem(values, form.photo)).filter((key) => fieldNames[key]);
-            form.setValues(values);
-
-            if (missing.length > 0) {
-                setBuildError(`هوش مصنوعی این بخش‌ها را درست تشخیص نداد: ${missing.map((key) => fieldNames[key]).join("، ")}. دوباره «ساخت محصول» را بزنید یا عکس دیگری انتخاب کنید.`);
-                return;
-            }
-            setBuilt(true);
-        } catch (error) {
-            if (run !== buildRun.current) return;
-            setBuildError(error.message || "ساخت محصول انجام نشد؛ دوباره تلاش کنید.");
-        } finally {
-            if (run === buildRun.current) setBuilding(false);
-        }
-    };
-
-    const blockReason = !form.photo
-        ? "ابتدا عکس محصول را انتخاب کنید."
-        : !built
-            ? "ابتدا روی «ساخت محصول» بزنید تا فرم توسط هوش مصنوعی پر شود."
-            : "";
+    const handleBuild = () => setNote(NOT_READY);
 
     return (
         <ItemCard
@@ -74,30 +29,17 @@ export function SmartItemCard() {
             variant="smart"
             form={form}
             locked
-            blockReason={blockReason}
-            onSubmit={
-                AI_READY
-                    ? async (values) => {
-                          await addProduct(values);
-                          setBuilt(false); // the form was emptied: a new product needs a new "ساخت محصول"
-                      }
-                    : undefined
-            }
+            blockReason={NOT_READY}
+            onAdded={onAdded}
             topExtra={
-                <>
-                    <button type="button" className="admin-btn" disabled={!form.photo || building} onClick={handleBuild}>
-                        {building ? "در حال ساخت..." : "ساخت محصول"}
+                <div className="pt-4">
+                    <button type="button" className="admin-build" onClick={handleBuild}>
+                        ساخت محصول
                     </button>
-                    {buildError && (
-                        <p role="alert" className="admin-status admin-status-error !mt-0 text-start">
-                            {buildError}
-                        </p>
-                    )}
-                </>
+                    {note && <p role="status" className="admin-status !mt-3">{note}</p>}
+                </div>
             }
-            imageSlot={
-                <ImageBox photo={form.photo} picker={picker} icon={icons.imageSparkle} label="عکس خالی است" />
-            }
+            imageSlot={<ImageBox photo={null} icon={icons.imageSparkleGray} label="عکس خالی است" />}
         />
     );
 }

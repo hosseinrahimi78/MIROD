@@ -7,12 +7,13 @@ import {
     detailGroups,
     genderOptions,
     materials,
+    onePieceCategories,
     seasons,
     styles,
     colors,
 } from "../../src/data/buildFilters.js";
 
-export { ageOptions, genderOptions, materials, seasons, styles, colors };
+export { ageOptions, genderOptions, materials, onePieceCategories, seasons, styles, colors };
 
 /*
   Who a product is for = a gender (آقا / خانوم) + an age group (بزرگسال / نوجوان / کودک), both can have several ticks.
