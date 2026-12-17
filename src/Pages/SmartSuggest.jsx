@@ -1,3 +1,4 @@
+import { AiProfileGate } from "../Components/Auth/AiProfileGate";
 import { useState } from "react";
 import { Link } from "react-router";
 import { PhotoUpload } from "../Components/SmartSuggest/PhotoUpload";
@@ -5,7 +6,7 @@ import { QuickFilters } from "../Components/SmartSuggest/QuickFilters";
 import { icons } from "../assets/icons";
 import "../Components/SmartSuggest/SmartSuggest.css";
 
-export function SmartSuggest() {
+function SmartSuggestContent() {
     const [photo, setPhoto] = useState(null);
     const [occasion, setOccasion] = useState("");
     const [gender, setGender] = useState("");
@@ -44,4 +45,8 @@ export function SmartSuggest() {
             </section>
         </main>
     );
+}
+
+export function SmartSuggest() {
+    return <AiProfileGate><SmartSuggestContent /></AiProfileGate>;
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { useAccountPath } from "../Auth/useAccountPath";
 import "../../General.css";
@@ -6,7 +6,12 @@ import "./NavBar.css";
 import hangerIcon from "../../assets/icons/nav/hanger.png";
 import lineIcon from "../../assets/icons/nav/line.png";
 import searchIcon from "../../assets/icons/nav/search.png";
-import profileIcon from "../../assets/icons/nav/user.png";
+import guestProfileIcon from "../../assets/icons/nav/user-guest.png";
+import authProfileIcon from "../../assets/icons/nav/user-auth.png";
+import loggedInProfileIcon from "../../assets/icons/nav/user-logged-in.png";
+import adminProfileIcon from "../../assets/icons/nav/user-admin.png";
+import { loadUser, USER_CHANGE_EVENT } from "../Auth/userStorage";
+import { isAdminPhone } from "../../Config/admin";
 import homeIcon from "../../assets/icons/nav/home-active.png";
 import trendIcon from "../../assets/icons/nav/fire-gray.png";
 import sparkleIcon from "../../assets/icons/nav/sparkle.png";
@@ -26,6 +31,24 @@ export function NavBar() {
     const [menuOpen, setMenuOpen] = useState(false);
     const { pathname } = useLocation();
     const accountPath = useAccountPath(); // /login, /admin or /profile
+    const [account, setAccount] = useState(loadUser);
+    useEffect(() => {
+        const refresh = () => setAccount(loadUser());
+        window.addEventListener(USER_CHANGE_EVENT, refresh);
+        window.addEventListener("storage", refresh);
+        return () => {
+            window.removeEventListener(USER_CHANGE_EVENT, refresh);
+            window.removeEventListener("storage", refresh);
+        };
+    }, []);
+    const isAuthPage = ["/login", "/signup", "/verify"].includes(pathname);
+    const accountIcon = isAuthPage
+        ? authProfileIcon
+        : account.phone && isAdminPhone(account.phone) && pathname.startsWith("/admin")
+            ? adminProfileIcon
+            : account.phone && (isAdminPhone(account.phone) || account.token)
+                ? (account.avatar || loggedInProfileIcon)
+                : guestProfileIcon;
 
     const closeMenu = () => setMenuOpen(false);
     const isActive = (to) =>
@@ -57,7 +80,7 @@ export function NavBar() {
                 <div className="desktop-navbar">
                     <div className="desktop-search-area">
                         <Link to={accountPath} aria-label="پروفایل">
-                            <img src={profileIcon} alt="" className="imgIcons" />
+                            <img src={accountIcon} alt="" className={`imgIcons ${account.avatar && !isAuthPage ? "rounded-full object-cover" : ""}`} />
                         </Link>
 
                         <div className="desktop-search-divider" />
@@ -169,7 +192,7 @@ export function NavBar() {
                     onClick={closeMenu}
                 >
                     <span>{{ "/login": "ورود / ثبت نام", "/admin": "پنل مدیریت" }[accountPath] ?? "حساب کاربری"}</span>
-                    <img src={profileIcon} alt="" />
+                    <img src={accountIcon} alt="" className={account.avatar && !isAuthPage ? "rounded-full object-cover" : ""} />
                 </Link>
             </aside>
         </>

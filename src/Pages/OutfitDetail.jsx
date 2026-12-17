@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
+import { loadUser } from "../Components/Auth/userStorage";
+import { isAdminPhone } from "../Config/admin";
 import { Link, useParams } from "react-router";
 import { fetchStyle } from "../api/stylesApi";
 import "../General.css";
@@ -43,6 +46,7 @@ export function OutfitDetail() {
 }
 
 function OutfitContent({ id }) {
+    const navigate = useNavigate();
     const [isFavorite, setIsFavorite] = useState(false);
     const [state, setState] = useState(id ? { status: "loading" } : { status: "ready", outfit: sampleOutfit });
 
@@ -120,7 +124,15 @@ function OutfitContent({ id }) {
                         </li>
                     ))}
                 </ul>
-                <button className="flex w-full bg-brown justify-center items-center rounded-xl gap-2 py-3 text-white hover:cursor-pointer font-inter text-sm mt-auto">
+                <button onClick={() => {
+                    const user = loadUser();
+                    if (!user.phone) { navigate("/login", { state: { next: window.location.pathname } }); return; }
+                    if (!isAdminPhone(user.phone) && !user.smartPhoto) {
+                        navigate("/profile", { state: { notice: "برای استفاده از پرو مجازی، ابتدا تصویر تمام‌قد خود را در بخش «تصویر هوشمند پرو» ذخیره کنید." } });
+                        return;
+                    }
+                    window.alert("تصویر شما ثبت شده است. اتصال نهایی پرو مجازی به سرویس هوش مصنوعی در مرحله بعد انجام می‌شود.");
+                }} className="flex w-full bg-brown justify-center items-center rounded-xl gap-2 py-3 text-white hover:cursor-pointer font-inter text-sm mt-auto">
                     <img
                         src={hangerIconWhite}
                         className="h-7 w-7"

@@ -7,7 +7,7 @@ import "./Auth.css";
 /*
   Round photo + button.  photo: null or { file, url }.  onChange(photo)
 */
-export function AvatarPicker({ photo, onChange, label = "افزودن عکس پروفایل (اختیاری)", size = "h-20 w-20" }) {
+export function AvatarPicker({ photo, onChange, label = "افزودن عکس پروفایل (اختیاری)", size = "h-20 w-20", allowRemove = true }) {
     const inputRef = useRef(null);
     const [error, setError] = useState("");
 
@@ -29,10 +29,13 @@ export function AvatarPicker({ photo, onChange, label = "افزودن عکس پ�
             <div className={`avatar ${size} ${photo ? "border-2 border-brown" : ""}`}>
                 <img src={photo?.url ?? icons.avatar} alt="" className="h-full w-full object-cover" />
             </div>
-            <button type="button" className="pill-btn" onClick={() => inputRef.current.click()}>
-                <img src={icons.cameraBrown} alt="" className="h-4 w-4" />
-                {label}
-            </button>
+            <div className="flex flex-wrap justify-center gap-2">
+                <button type="button" className="pill-btn" onClick={() => inputRef.current.click()}>
+                    <img src={icons.cameraBrown} alt="" className="h-4 w-4" />
+                    {label}
+                </button>
+                {photo && allowRemove && <button type="button" className="pill-btn" onClick={() => onChange(null)}>حذف عکس</button>}
+            </div>
             <input ref={inputRef} type="file" accept="image/*" hidden onChange={handlePick} />
             <FieldError>{error}</FieldError>
         </div>

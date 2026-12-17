@@ -41,14 +41,14 @@ export function TextField({ label, icon, required, error, valid, ...inputProps }
 }
 
 /* Numbers only. While typing: other characters are removed and the length is limited. */
-export function NumberField({ label, icon, unit, value, onChange, onBlur, error, maxLength }) {
+export function NumberField({ label, icon, unit, value, onChange, onBlur, error, maxLength, required = false }) {
     const id = useId();
     const handleChange = (event) =>
         onChange(digitsOnly(event.target.value, maxLength).replace(/^0+/, ""));
 
     return (
         <div className="field">
-            <FieldLabel htmlFor={id} icon={icon}>{label}</FieldLabel>
+            <FieldLabel htmlFor={id} icon={icon} required={required}>{label}</FieldLabel>
             <div className={`field-box ${error ? "field-box-error" : ""}`}>
                 <input
                     id={id}

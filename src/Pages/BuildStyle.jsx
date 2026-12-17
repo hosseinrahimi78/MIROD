@@ -1,3 +1,4 @@
+import { AiProfileGate } from "../Components/Auth/AiProfileGate";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { GroupedChecklist } from "../Components/Build/GroupedChecklist";
@@ -11,7 +12,7 @@ import { buildItems } from "../data/buildItems";
 import "../Components/Listing/Listing.css";
 import "../Components/Build/Build.css";
 
-export function BuildStyle() {
+function BuildStyleContent() {
     const navigate = useNavigate();
     const [addedItems, setAddedItems] = useState([]); // products the admin added (from the backend)
     const listing = useListing([...addedItems, ...buildItems], listingFilters, 15);
@@ -83,4 +84,8 @@ export function BuildStyle() {
             </div>
         </main>
     );
+}
+
+export function BuildStyle() {
+    return <AiProfileGate><BuildStyleContent /></AiProfileGate>;
 }

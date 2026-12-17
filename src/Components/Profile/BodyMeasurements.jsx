@@ -20,7 +20,7 @@ const pantsLengths = ["کوتاه", "متوسط", "بلند"];
 const genders = [{ value: "male", label: "آقا" }, { value: "female", label: "خانم" }];
 
 export const emptyBody = {
-    height: "", weight: "", age: "", gender: "male",
+    height: "", weight: "", age: "", gender: "",
     shirtSize: "", pantsSize: "", pantsLength: "",
     chest: "", waist: "", hip: "",
 };
@@ -47,6 +47,7 @@ export function BodyMeasurements({ body, onChange, showErrors }) {
             icon={numeric[key].icon}
             unit={numeric[key].unit}
             maxLength={numeric[key].maxLength}
+            required={key === "age"}
             value={body[key]}
             onChange={(value) => onChange(key, value)}
             onBlur={() => setTouched((current) => ({ ...current, [key]: true }))}
@@ -62,7 +63,7 @@ export function BodyMeasurements({ body, onChange, showErrors }) {
                 {num("age")}
 
                 <div className="field">
-                    <FieldLabel icon={icons.gender}>جنسیت</FieldLabel>
+                    <FieldLabel icon={icons.gender} required>جنسیت</FieldLabel>
                     <SegmentedToggle options={genders} value={body.gender} onChange={(value) => onChange("gender", value)} />
                 </div>
 
@@ -72,18 +73,18 @@ export function BodyMeasurements({ body, onChange, showErrors }) {
                         {num("pantsSize")}
                         <SelectField label="قد شلوار" icon={icons.pantsLength} value={body.pantsLength} options={pantsLengths} onChange={(value) => onChange("pantsLength", value)} />
                     </>
-                ) : (
+                ) : body.gender === "female" ? (
                     <>
                         {num("chest")}
                         {num("waist")}
                         {num("hip")}
                     </>
-                )}
+                ) : null}
             </div>
 
             <p className="info-banner">
                 <img src={icons.infoBrown} alt="" className="h-5 w-5 shrink-0" />
-                تکمیل این بخش اختیاری است اما دقت پرو مجازی هوش‌مصنوعی را چندین برابر می‌کند.
+                سن و جنسیت برای قابلیت‌های هوشمند ضروری‌اند؛ واردکردن سایر اندازه‌ها اختیاری است و به دقیق‌تر شدن نتیجه کمک می‌کند.
             </p>
         </ProfileSection>
     );

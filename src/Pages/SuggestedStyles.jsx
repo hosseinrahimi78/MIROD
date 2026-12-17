@@ -1,3 +1,4 @@
+import { AiProfileGate } from "../Components/Auth/AiProfileGate";
 import { useEffect, useState } from "react";
 import { Pagination } from "../Components/Listing/Pagination";
 import { ProductGrid } from "../Components/Listing/ProductGrid";
@@ -6,7 +7,7 @@ import { fetchSuggestions } from "../data/suggestions";
 import "../Components/Listing/Listing.css";
 
 // All the sets the AI suggested. Opened from the smart-suggestion page.
-export function SuggestedStyles() {
+function SuggestedStylesContent() {
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -41,4 +42,8 @@ export function SuggestedStyles() {
             )}
         </main>
     );
+}
+
+export function SuggestedStyles() {
+    return <AiProfileGate><SuggestedStylesContent /></AiProfileGate>;
 }
