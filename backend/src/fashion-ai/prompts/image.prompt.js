@@ -8,7 +8,7 @@ import { resolveAudience } from "./audience.js";
 //   gender: "male" | "female" | "boy" | "girl" ("boy" / "girl" = teenagers, the old way)
 //   age:    "adult" | "teen" | "child"   (see prompts/audience.js)
 // Called with no argument (or "male") it returns exactly the same text as before.
-export function buildFashionImagePrompt({ gender = "male", age } = {}) {
+export function buildFashionImagePrompt({ gender = "male", age, userItem, measurements } = {}) {
   const audience = resolveAudience({ gender, age });
   const mens = audience.possessive;
   const teen = audience.age === "teen";
@@ -29,11 +29,26 @@ export function buildFashionImagePrompt({ gender = "male", age } = {}) {
     : teen
       ? `Use modern ${mens} youth fashion catalog photography, bright natural studio lighting, detailed fabric textures, natural garment folds, and a clean neutral background.`
       : `Use luxury ${mens} fashion campaign photography, premium fashion magazine editorial aesthetics, professional studio lighting, realistic skin texture, detailed fabric textures, natural garment folds, and a sophisticated neutral background.`;
+  const measurementLabels = { height: "height", weight: "weight", shirtSize: "shirt size", pantsSize: "pants size", pantsLength: "pants length", chest: "chest", waist: "waist", hip: "hip" };
+  const bodyNotes = measurements && typeof measurements === "object"
+    ? Object.entries(measurementLabels)
+        .filter(([key]) => measurements[key] !== undefined && measurements[key] !== null && String(measurements[key]).trim() !== "")
+        .map(([key, label]) => `${label}: ${String(measurements[key]).slice(0, 12)}`)
+    : [];
   return [
     `You are a professional ${young ? "" : "luxury "}${mens} fashion stylist, fashion designer, and commercial fashion photographer.`,
     "",
     "Analyze ALL uploaded reference images.",
     "",
+    ...(userItem ? [
+      "The FIRST reference image is the user's own uploaded fashion item. It is the anchor of this outfit and MUST be included exactly as that item.",
+      "Focus on the single central and visually dominant item in the first image. Ignore background clutter, objects near the edges, and unrelated items surrounding it.",
+      `The vision analysis identified the user's item as: ${userItem.name || "a fashion item"} (${userItem.category || "fashion item"}). Visible details: ${userItem.description || "preserve what is clearly visible"}.`,
+      "Preserve its identity, color, shape, pattern, material appearance and visible details. Never replace it with a similar catalog item.",
+      "All following reference images are products from the website catalog and should be used only as complementary pieces.",
+      "If the user's item is a watch, necklace, bag, belt, shoe, pants or any other single accessory/garment, build the rest of a complete coordinated outfit around THAT exact item.",
+      "",
+    ] : []),
     "Every uploaded image represents one or more fashion-related items or visual styling references.",
     "",
     `Your task is to understand the clothing items and combine them into one coordinated, ${child ? "comfortable, age-appropriate" : "premium"} ${mens} fashion outfit.`,
@@ -60,6 +75,7 @@ export function buildFashionImagePrompt({ gender = "male", age } = {}) {
     "IMPORTANT GARMENT PRESERVATION RULES:",
     "",
     "- Preserve the original visual identity of every identifiable garment.",
+    ...(userItem ? ["- The user's first reference item is mandatory: show that exact item on the model, not an approximation or replacement.", "- Do not interpret background objects or surrounding garments in the user's photo as extra outfit pieces."] : []),
     "- Preserve original colors, patterns, textures, cuts, collars, buttons, pockets, stitching, and other visible design details.",
     "- Do not redesign or unnecessarily modify the reference clothing.",
     "- Do not replace original clothing with visually different alternatives.",
@@ -78,7 +94,12 @@ export function buildFashionImagePrompt({ gender = "male", age } = {}) {
     "MODEL AND PHOTOGRAPHY:",
     "",
     model,
-    "",
+    ...(bodyNotes.length ? [
+      "MANNEQUIN FIT GUIDANCE (use only as approximate proportions, never print these values):",
+      ...bodyNotes,
+      "Adapt the mannequin's overall proportions and garment fit naturally to these measurements. Do not exaggerate body features or alter the user's reference item.",
+      "",
+    ] : []),
     child
       ? "Use a natural, cheerful expression and a relaxed, friendly standing pose."
       : "Use a natural, confident expression and an elegant standing pose.",

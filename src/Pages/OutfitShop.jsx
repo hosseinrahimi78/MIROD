@@ -7,6 +7,8 @@ import { MobileTotals } from "../Components/OutfitShop/MobileTotals";
 import { OptionColumn } from "../Components/OutfitShop/OptionColumn";
 import { sumPrices } from "../Components/OutfitShop/format";
 import { fetchStyle } from "../api/stylesApi";
+import { getTransientStyle } from "../data/transientStyles";
+import { loadUser, USER_CHANGE_EVENT } from "../Components/Auth/userStorage";
 import { outfit as sampleOutfit } from "../data/outfitShop";
 import "../Components/OutfitShop/OutfitShop.css";
 
@@ -39,20 +41,25 @@ function normalizeOutfit(data) {
 export function OutfitShop() {
     const { id } = useParams();
     const location = useLocation();
+    return <OutfitShopContent key={`${id ?? "sample"}-${location.key}`} id={id} location={location} />;
+}
+
+function OutfitShopContent({ id, location }) {
     const [state, setState] = useState(() => {
+        if (id?.startsWith("smart-")) {
+            const temporaryStyle = getTransientStyle(id);
+            return temporaryStyle && loadUser().token
+                ? { status: "ready", outfit: normalizeOutfit(temporaryStyle) }
+                : { status: "error", outfit: null };
+        }
         if (id) return { status: "loading", outfit: null };
         const passed = location.state?.outfit;
         return { status: "ready", outfit: passed ? normalizeOutfit(passed) : sampleOutfit };
     });
 
     useEffect(() => {
-        if (!id) {
-            const passed = location.state?.outfit;
-            setState({ status: "ready", outfit: passed ? normalizeOutfit(passed) : sampleOutfit });
-            return;
-        }
+        if (!id || id.startsWith("smart-")) return;
         let cancelled = false;
-        setState({ status: "loading", outfit: null });
         fetchStyle(id)
             .then((style) => {
                 if (!cancelled) setState({ status: "ready", outfit: normalizeOutfit(style) });
@@ -61,7 +68,16 @@ export function OutfitShop() {
                 if (!cancelled) setState({ status: "error", outfit: null });
             });
         return () => { cancelled = true; };
-    }, [id, location.key, location.state]);
+    }, [id]);
+
+    useEffect(() => {
+        if (!id?.startsWith("smart-")) return;
+        const handleUserChange = () => {
+            if (!loadUser().token || !getTransientStyle(id)) setState({ status: "error", outfit: null });
+        };
+        window.addEventListener(USER_CHANGE_EVENT, handleUserChange);
+        return () => window.removeEventListener(USER_CHANGE_EVENT, handleUserChange);
+    }, [id]);
 
     if (state.status !== "ready") {
         return (

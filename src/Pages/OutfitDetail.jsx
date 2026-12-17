@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { loadUser } from "../Components/Auth/userStorage";
+import { loadUser, USER_CHANGE_EVENT } from "../Components/Auth/userStorage";
+import { getTransientStyle } from "../data/transientStyles";
 import { isAdminPhone } from "../Config/admin";
 import { Link, useParams } from "react-router";
 import { fetchStyle } from "../api/stylesApi";
@@ -48,15 +49,29 @@ export function OutfitDetail() {
 function OutfitContent({ id }) {
     const navigate = useNavigate();
     const [isFavorite, setIsFavorite] = useState(false);
-    const [state, setState] = useState(id ? { status: "loading" } : { status: "ready", outfit: sampleOutfit });
+    const [state, setState] = useState(() => {
+        if (!id) return { status: "ready", outfit: sampleOutfit };
+        const temporaryStyle = getTransientStyle(id);
+        if (temporaryStyle && loadUser().token) return { status: "ready", outfit: temporaryStyle };
+        return { status: id.startsWith("smart-") ? "error" : "loading" };
+    });
 
     useEffect(() => {
-        if (!id) return;
+        if (!id || getTransientStyle(id) || id.startsWith("smart-")) return;
         let cancelled = false;
         fetchStyle(id)
             .then((outfit) => !cancelled && setState({ status: "ready", outfit }))
             .catch(() => !cancelled && setState({ status: "error" }));
         return () => { cancelled = true; };
+    }, [id]);
+
+    useEffect(() => {
+        if (!id?.startsWith("smart-")) return;
+        const handleUserChange = () => {
+            if (!loadUser().token || !getTransientStyle(id)) setState({ status: "error" });
+        };
+        window.addEventListener(USER_CHANGE_EVENT, handleUserChange);
+        return () => window.removeEventListener(USER_CHANGE_EVENT, handleUserChange);
     }, [id]);
 
     if (state.status !== "ready") {
@@ -74,6 +89,7 @@ function OutfitContent({ id }) {
         );
     }
     const { outfit } = state;
+    const isTemporaryStyle = Boolean(id?.startsWith("smart-"));
 
     return (
         <main
@@ -163,6 +179,11 @@ function OutfitContent({ id }) {
                         alt=""
                     />
                 </Link>
+                {isTemporaryStyle && (
+                    <Link to="/smart/suggestions" className="flex w-full justify-center rounded-xl border border-brown/40 py-2.5 text-xs text-brown hover:bg-cream">
+                        مشاهده تمام استایل‌های پیشنهادی
+                    </Link>
+                )}
             </div>
             <div
                 dir="rtl"

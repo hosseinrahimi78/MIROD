@@ -7,6 +7,7 @@ import { productsRouter } from "./routes/products.js";
 import { stylesRouter } from "./routes/styles.js";
 import { authRouter } from "./routes/auth.js";
 import { profileRouter } from "./routes/profile.js";
+import { smartRouter } from "./routes/smart.js";
 import { thumbsRouter } from "./thumbs.js";
 
 export const app = express();
@@ -34,6 +35,7 @@ app.use("/api/products", productsRouter);
 app.use("/api/styles", stylesRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/profile", profileRouter);
+app.use("/api/smart", smartRouter);
 
 app.use("/api", notFound);
 app.use(errorHandler);

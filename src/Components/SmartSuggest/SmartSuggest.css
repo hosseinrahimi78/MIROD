@@ -37,41 +37,41 @@
         @apply flex flex-1 flex-col items-center justify-center gap-1 rounded-full border border-brown bg-[#f1e4d0] px-4 py-2 font-inter text-[10px] font-bold text-dark-brown transition-colors hover:bg-[#ead9c0] md:flex-none md:py-3 md:text-xs;
     }
 
-    /* ---------- quick filters ---------- */
-    .suggest-filters-title {
-        @apply mt-6 text-center font-inter text-sm font-bold text-dark-brown;
-    }
-    .suggest-filters {
-        @apply mt-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-center md:gap-6;
-    }
-    .suggest-group {
-        @apply flex flex-col gap-2 md:flex-row md:items-center md:gap-3;
-    }
-    .suggest-label {
-        @apply font-inter text-sm font-bold text-dark-brown;
-    }
-    .pill {
-        @apply flex items-center gap-2 rounded-full border bg-cream-light px-4 py-2 font-inter text-xs text-dark-brown transition-colors md:text-sm;
-    }
-    .pill-idle {
-        @apply border-silver/50 hover:border-brown;
-    }
-    /* selected = warm tan fill, like the design */
-    .pill-active {
-        @apply border-transparent bg-[#f3e3cc];
-    }
-    .pill-link {
-        @apply h-1.5 w-4 bg-[#e8dfd0] md:w-3;
-    }
-
     /* ---------- bottom buttons ---------- */
     .suggest-actions {
         @apply mt-6 flex flex-col gap-3 border-t border-silver/50 pt-5 md:flex-row md:justify-center md:gap-6 md:border-0 md:pt-0;
     }
     .suggest-primary {
-        @apply flex w-full items-center justify-center gap-2 rounded-full bg-brown px-6 py-3 font-inter text-sm text-white transition-opacity hover:opacity-90 md:w-auto md:px-10;
+        @apply flex w-full items-center justify-center gap-2 rounded-full bg-brown px-6 py-3 font-inter text-sm text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 md:w-auto md:px-10;
     }
     .suggest-secondary {
-        @apply flex w-full items-center justify-center gap-2 rounded-full border border-dark-brown px-6 py-3 font-inter text-sm text-dark-brown transition-colors hover:bg-cream-light md:w-auto md:px-8;
+        @apply flex w-full items-center justify-center gap-2 rounded-full border border-dark-brown px-6 py-3 font-inter text-sm text-dark-brown transition-colors hover:bg-cream-light disabled:cursor-not-allowed disabled:opacity-45 md:w-auto md:px-8;
+    }
+    .suggest-error {
+        @apply mx-auto mt-4 max-w-xl rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-center font-inter text-xs leading-6 text-red-700 md:text-sm;
+    }
+    .suggest-loading {
+        @apply mx-auto mt-4 max-w-xl rounded-xl bg-cream-light px-4 py-3 text-center font-inter text-xs leading-6 text-brown md:text-sm;
+    }
+}
+
+@layer components {
+    .camera-backdrop {
+        @apply fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4;
+    }
+    .camera-panel {
+        @apply w-full max-w-xl overflow-hidden rounded-2xl bg-cream p-3 shadow-2xl;
+    }
+    .camera-video {
+        @apply max-h-[70vh] w-full rounded-xl bg-black object-contain;
+    }
+    .camera-actions {
+        @apply mt-3 flex justify-center gap-3;
+    }
+    .camera-capture {
+        @apply rounded-full bg-brown px-7 py-3 text-sm text-white;
+    }
+    .camera-cancel {
+        @apply rounded-full border border-brown px-7 py-3 text-sm text-brown;
     }
 }
