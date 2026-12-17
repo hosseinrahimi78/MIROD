@@ -5,6 +5,8 @@ import { errorHandler, notFound } from "./middleware/errorHandler.js";
 import { catalogRouter } from "./routes/catalog.js";
 import { productsRouter } from "./routes/products.js";
 import { stylesRouter } from "./routes/styles.js";
+import { authRouter } from "./routes/auth.js";
+import { profileRouter } from "./routes/profile.js";
 import { thumbsRouter } from "./thumbs.js";
 
 export const app = express();
@@ -30,6 +32,8 @@ app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use("/api/catalog", catalogRouter);
 app.use("/api/products", productsRouter);
 app.use("/api/styles", stylesRouter);
+app.use("/api/auth", authRouter);
+app.use("/api/profile", profileRouter);
 
 app.use("/api", notFound);
 app.use(errorHandler);

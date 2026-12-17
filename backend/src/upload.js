@@ -7,10 +7,16 @@ import { config } from "./config.js";
 import { deleteThumb } from "./thumbs.js";
 
 // the photo first stays in memory; it is written to disk only after everything else is valid
-export const receivePhoto = multer({
+const memoryUpload = () => multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: config.maxPhotoBytes, files: 1, fields: 20, fieldSize: 20 * 1024 },
-}).single("photo");
+    limits: { fileSize: config.maxPhotoBytes, files: 2, fields: 20, fieldSize: 20 * 1024 },
+});
+
+export const receivePhoto = memoryUpload().single("photo");
+export const receiveProfilePhotos = memoryUpload().fields([
+    { name: "avatar", maxCount: 1 },
+    { name: "smartPhoto", maxCount: 1 },
+]);
 
 // Look at the first bytes of the file to know what it REALLY is (the name/type sent by the browser can lie).
 export function detectImageType(buffer) {
@@ -30,7 +36,19 @@ export async function savePhoto(buffer) {
     return fileName;
 }
 
-// deletes the photo and its small copy (see thumbs.js)
+// Full-body profile photos are private and are never exposed by the public /uploads static route.
+export async function savePrivatePhoto(buffer) {
+    const fileName = `${crypto.randomUUID()}${detectImageType(buffer)}`;
+    await fs.writeFile(path.join(config.privateUploadsDir, fileName), buffer);
+    return fileName;
+}
+
+export async function deletePrivatePhoto(fileName) {
+    if (!fileName || path.basename(fileName) !== fileName) return;
+    await fs.rm(path.join(config.privateUploadsDir, fileName), { force: true });
+}
+
+// deletes the public photo and its small copy (see thumbs.js)
 export async function deletePhoto(fileName) {
     await fs.rm(path.join(config.uploadsDir, fileName), { force: true });
     await deleteThumb(fileName);

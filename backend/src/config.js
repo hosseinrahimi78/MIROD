@@ -27,8 +27,10 @@ export const config = {
         .map((origin) => origin.trim())
         .filter(Boolean),
     adminKey: process.env.ADMIN_KEY || "",
+    adminPhone: process.env.ADMIN_PHONE || "09170656278",
 
     dbFile: path.join(root, "data", "app.db"), // the database is just this one file
-    uploadsDir: path.join(root, "uploads"), // the product photos
+    uploadsDir: path.join(root, "uploads"), // public product and avatar photos
+    privateUploadsDir: path.join(root, "user-uploads"), // private full-body photos
     maxPhotoBytes: 5 * 1024 * 1024, // same 5 MB limit as the frontend
 };
