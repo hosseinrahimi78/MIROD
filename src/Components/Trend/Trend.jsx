@@ -1,23 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { ProductCard } from "../Listing/ProductCard";
-import trend1 from "../../assets/images/trends/trend1.png";
-import trend2 from "../../assets/images/trends/trend2.png";
-import trend3 from "../../assets/images/trends/trend3.png";
-import trend4 from "../../assets/images/trends/trend4.png";
-import trend5 from "../../assets/images/trends/trend5.png";
+import { fetchStyles } from "../../api/stylesApi";
 import "../../General.css";
-
-// item = { id, name, image, subtitle }  (the same shape the trends page cards use)
-const make = (id, name, tags, image) => ({ id, name, image, subtitle: tags.map((tag) => `#${tag}`).join(" ") });
-
-const defaultItems = [
-  make(1, "استایل فرمال و تاکسیدو کلاسیک مردانه", ["بهارفصل", "رسمی", "کاری"], trend1),
-  make(2, "استایل مینیمال لتین و ساحلی زنانه", ["تابستان", "بهار", "روزمره"], trend2),
-  make(3, "استایل استریت‌ور / خیابانی مردانه", ["پاییز", "دانشگاه", "جدید", "روزمره"], trend3),
-  make(4, "استایل الگانت پاییزه با ترنچ‌کت زنانه", ["قرار", "کاری", "پاییز"], trend4),
-  make(5, "استایل اسمارت کژوال مردانه", ["بهار", "پاییز", "روزمره", "کاری"], trend5),
-];
 
 function ArrowIcon() {
   return (
@@ -35,16 +20,49 @@ function ArrowIcon() {
   );
 }
 
-// Reusable: <Trend title="..." items={[...]} moreTo="/trends" /> for every slider on the home page.
-export function Trend({ title = "ست های ترند روز", items = defaultItems, moreTo = "/trends" }) {
+// The home page shows the five most recently published styles from the database.
+export function Trend({ title = "ست های ترند روز", items: customItems, moreTo = "/trends" }) {
+  const [styles, setStyles] = useState([]);
+  const [loading, setLoading] = useState(!customItems);
+  const [loadError, setLoadError] = useState(false);
   const [active, setActive] = useState(0);
   const [liked, setLiked] = useState([]);
   const sliderRef = useRef(null);
 
   useEffect(() => {
-    const slider = sliderRef.current;
-    const cards = slider.querySelectorAll("[data-index]");
+    if (customItems) return;
 
+    let cancelled = false;
+
+    async function loadLatestStyles() {
+      try {
+        const latestStyles = await fetchStyles();
+        if (!cancelled) {
+          // The API returns published styles newest first.
+          setStyles(latestStyles.slice(0, 5));
+          setLoadError(false);
+        }
+      } catch (error) {
+        console.error("Could not load the latest styles:", error);
+        if (!cancelled) setLoadError(true);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    loadLatestStyles();
+    return () => {
+      cancelled = true;
+    };
+  }, [customItems]);
+
+  const displayedItems = customItems ?? styles;
+
+  useEffect(() => {
+    const slider = sliderRef.current;
+    if (!slider || displayedItems.length === 0) return;
+
+    const cards = slider.querySelectorAll("[data-index]");
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -58,7 +76,7 @@ export function Trend({ title = "ست های ترند روز", items = defaultIt
 
     cards.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [items]);
+  }, [displayedItems]);
 
   function toggleLike(id) {
     setLiked((prev) =>
@@ -80,41 +98,50 @@ export function Trend({ title = "ست های ترند روز", items = defaultIt
           </Link>
         </div>
 
-        <div
-          ref={sliderRef}
-          className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-4 [scrollbar-width:none] md:grid md:grid-cols-5 md:gap-3 md:overflow-visible md:pb-0"
-        >
-          {items.map((item, i) => (
-            // this wrapper sets the card width in the mobile slider; on desktop the grid decides
-            <div key={item.id} data-index={i} className="w-44 shrink-0 snap-start md:w-auto">
-              <ProductCard
-                product={item}
-                favorite={liked.includes(item.id)}
-                onToggleFavorite={toggleLike}
-                href="/outfit"
-              />
+        {loading ? (
+          <p className="py-8 text-center font-nazanin text-gray-500">در حال بارگذاری استایل‌ها...</p>
+        ) : loadError ? (
+          <p className="py-8 text-center font-nazanin text-gray-500">بارگذاری استایل‌ها با مشکل مواجه شد.</p>
+        ) : displayedItems.length === 0 ? (
+          <p className="py-8 text-center font-nazanin text-gray-500">هنوز استایل جدیدی منتشر نشده است.</p>
+        ) : (
+          <>
+            <div
+              ref={sliderRef}
+              className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-4 [scrollbar-width:none] md:grid md:grid-cols-5 md:gap-3 md:overflow-visible md:pb-0"
+            >
+              {displayedItems.map((item, i) => (
+                <div key={item.id} data-index={i} className="w-44 shrink-0 snap-start md:w-auto">
+                  <ProductCard
+                    product={item}
+                    favorite={liked.includes(item.id)}
+                    onToggleFavorite={toggleLike}
+                    href={item.href || `/outfit/${item.id}`}
+                  />
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
 
-        <div className="mt-3 flex justify-center gap-3 md:hidden">
-          {items.map((item, i) => (
-            <button
-              key={item.id}
-              aria-label={`کارت ${i + 1}`}
-              onClick={() =>
-                sliderRef.current.children[i].scrollIntoView({
-                  behavior: "smooth",
-                  inline: "start",
-                  block: "nearest",
-                })
-              }
-              className={`h-2.5 w-2.5 rounded-full ${
-                i === active ? "bg-ashen" : "bg-gray-300"
-              }`}
-            />
-          ))}
-        </div>
+            <div className="mt-3 flex justify-center gap-3 md:hidden">
+              {displayedItems.map((item, i) => (
+                <button
+                  key={item.id}
+                  aria-label={`کارت ${i + 1}`}
+                  onClick={() =>
+                    sliderRef.current.children[i].scrollIntoView({
+                      behavior: "smooth",
+                      inline: "start",
+                      block: "nearest",
+                    })
+                  }
+                  className={`h-2.5 w-2.5 rounded-full ${
+                    i === active ? "bg-ashen" : "bg-gray-300"
+                  }`}
+                />
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </section>
   );
