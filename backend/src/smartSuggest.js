@@ -139,8 +139,9 @@ function fallbackCopy(items, detected, gender, age) {
  * uploads directory; all generated image buffers remain in memory and are
  * returned to the authenticated browser session.
  */
-export async function makeSmartSuggestions(photo, profile, products) {
+export async function makeSmartSuggestions(photo, profile, products, mode = "all") {
     if (!photo?.buffer?.length) throw new HttpError(400, "لطفاً عکس یک آیتم از استایل را ارسال کنید.", "PHOTO_REQUIRED");
+    if (!["best", "all"].includes(mode)) throw new HttpError(400, "نوع درخواست پیشنهاد معتبر نیست.", "INVALID_SUGGESTION_MODE");
     if (!profile?.gender || !profile?.age || !["male", "female"].includes(profile.gender)) {
         throw new HttpError(403, "برای پیشنهاد هوشمند، ابتدا سن و جنسیت خود را در پروفایل تکمیل و ذخیره کنید.", "PROFILE_INCOMPLETE");
     }
@@ -167,25 +168,56 @@ export async function makeSmartSuggestions(photo, profile, products) {
         );
     }
 
+    // A clearly gender-specific item must not be put on a mannequin of the
+    // opposite profile gender. Unisex and uncertain items remain compatible.
+    if (detected.itemGender === "female" && profile.gender === "male") {
+        throw new HttpError(
+            422,
+            "این آیتم طبق طراحی آن مخصوص خانم‌هاست و با جنسیت ثبت‌شده در پروفایل شما سازگار نیست. لطفاً آیتم مردانه یا مشترک (یونیسکس) ارسال کنید.",
+            "ITEM_GENDER_MISMATCH"
+        );
+    }
+    if (detected.itemGender === "male" && profile.gender === "female") {
+        throw new HttpError(
+            422,
+            "این آیتم طبق طراحی آن مخصوص آقایان است و با جنسیت ثبت‌شده در پروفایل شما سازگار نیست. لطفاً آیتم زنانه یا مشترک (یونیسکس) ارسال کنید.",
+            "ITEM_GENDER_MISMATCH"
+        );
+    }
+
     // Prioritize combinations chosen by the vision model after comparing the
     // uploaded item with real catalog metadata. Validate every returned ID and
     // category; fill any missing slots with safe rule-based combinations.
+    // BEST mode selects exactly one combination and never prepares or renders alternatives.
+    // ALL mode prepares up to five distinct combinations for the gallery.
     const candidates = aiRecommendedSets(detected.recommendations, eligibleProducts, detected);
-    const signatures = new Set(candidates.map((items) => items.map((item) => item.id).sort((a, b) => a - b).join("-")));
-    for (let attempt = 0; attempt < 80 && candidates.length < 5; attempt += 1) {
-        const items = buildComplementSet(eligibleProducts, detected, profile, attempt);
-        if (!items || !isCompleteRecommendation(items, detected)) continue;
-        const signature = items.map((item) => item.id).sort((a, b) => a - b).join("-");
-        if (signatures.has(signature)) continue;
-        signatures.add(signature);
-        candidates.push(items);
-    }
-    if (candidates.length < 2) {
-        throw new HttpError(
-            422,
-            "تنوع اقلام فروشگاه برای ساخت حداقل دو استایل متفاوت با این آیتم کافی نیست. لطفاً محصولات بیشتری در دسته‌های مرتبط، متناسب با جنسیت و رده سنی کاربر ثبت کنید.",
-            "NOT_ENOUGH_SUGGESTIONS"
-        );
+    if (mode === "best") {
+        let best = candidates[0] || null;
+        for (let attempt = 0; !best && attempt < 80; attempt += 1) {
+            const candidate = buildComplementSet(eligibleProducts, detected, profile, attempt);
+            if (candidate && isCompleteRecommendation(candidate, detected)) best = candidate;
+        }
+        if (!best) {
+            throw new HttpError(422, "محصولات کافی برای ساخت یک استایل کامل و هماهنگ با این آیتم وجود ندارد.", "NO_BEST_MATCH");
+        }
+        candidates.splice(0, candidates.length, best);
+    } else {
+        const signatures = new Set(candidates.map((items) => items.map((item) => item.id).sort((a, b) => a - b).join("-")));
+        for (let attempt = 0; attempt < 80 && candidates.length < 5; attempt += 1) {
+            const items = buildComplementSet(eligibleProducts, detected, profile, attempt);
+            if (!items || !isCompleteRecommendation(items, detected)) continue;
+            const signature = items.map((item) => item.id).sort((a, b) => a - b).join("-");
+            if (signatures.has(signature)) continue;
+            signatures.add(signature);
+            candidates.push(items);
+        }
+        if (candidates.length < 2) {
+            throw new HttpError(
+                422,
+                "تنوع اقلام فروشگاه برای ساخت حداقل دو استایل متفاوت با این آیتم کافی نیست. لطفاً محصولات بیشتری در دسته‌های مرتبط، متناسب با جنسیت و رده سنی کاربر ثبت کنید.",
+                "NOT_ENOUGH_SUGGESTIONS"
+            );
+        }
     }
 
     const audience = { gender: profile.gender, age: agePrompt(profile.age), measurements: profile.measurements };
@@ -246,7 +278,7 @@ export async function makeSmartSuggestions(photo, profile, products) {
             });
         } catch (error) {
             console.error("Smart style image generation failed:", error?.message);
-            if (styles.length >= 2) break;
+            if (mode === "all" && styles.length >= 2) break;
             throw error;
         }
     }
@@ -259,5 +291,6 @@ export async function makeSmartSuggestions(photo, profile, products) {
             confidence: detected.confidence,
         },
         styles,
+        mode,
     };
 }

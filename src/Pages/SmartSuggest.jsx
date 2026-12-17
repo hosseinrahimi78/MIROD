@@ -1,9 +1,9 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import { AiProfileGate } from "../Components/Auth/AiProfileGate";
 import { PhotoUpload } from "../Components/SmartSuggest/PhotoUpload";
 import { loadUser } from "../Components/Auth/userStorage";
-import { getTransientStyles, setTransientStyles } from "../data/transientStyles";
+import { setTransientStyles } from "../data/transientStyles";
 import { requestSmartSuggestions } from "../api/smartSuggestApi";
 import { icons } from "../assets/icons";
 import "../Components/SmartSuggest/SmartSuggest.css";
@@ -15,9 +15,15 @@ function SmartSuggestContent() {
     const [photo, setPhoto] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
-    const hasSuggestions = getTransientStyles().length > 0;
 
-    const handleSuggest = async () => {
+    // Every fresh visit to this page starts a new temporary suggestion session.
+    // Do not clear on unmount: the generated styles must remain available while
+    // the user visits their detail/list pages.
+    useEffect(() => {
+        setTransientStyles([]);
+    }, []);
+
+    const handleSuggest = async (destination = "best") => {
         if (!photo?.file) {
             setError("لطفاً ابتدا عکس یک آیتم از استایل خود را انتخاب کنید.");
             return;
@@ -27,10 +33,12 @@ function SmartSuggestContent() {
             return;
         }
         const sessionToken = loadUser().token;
+        // A new generation attempt invalidates any older recommendation batch.
+        setTransientStyles([]);
         setLoading(true);
         setError("");
         try {
-            const result = await requestSmartSuggestions(photo.file);
+            const result = await requestSmartSuggestions(photo.file, destination);
             if (!sessionToken || loadUser().token !== sessionToken) {
                 throw new Error("نشست کاربری شما پایان یافته است؛ دوباره وارد حساب شوید.");
             }
@@ -56,7 +64,7 @@ function SmartSuggestContent() {
                 };
             });
             setTransientStyles(styles);
-            navigate(`/outfit/${styles[0].id}`);
+            navigate(destination === "all" ? "/smart/suggestions" : `/outfit/${styles[0].id}`);
         } catch (requestError) {
             setError(requestError.message || "ساخت پیشنهادهای هوشمند انجام نشد؛ دوباره تلاش کنید.");
         } finally {
@@ -72,31 +80,34 @@ function SmartSuggestContent() {
                     عکس یک لباس، شلوار، کفش یا اکسسوری را ارسال کنید تا هوش‌مصنوعی با استفاده از همان آیتم و محصولات سایت، چند استایل هماهنگ برای شما بسازد.
                 </p>
 
-                <PhotoUpload photo={photo} onChange={(next) => { setPhoto(next); setError(""); }} onError={setError} />
+                <PhotoUpload photo={photo} onChange={(next) => {
+                    // Changing the source item means the previous suggestions no longer apply.
+                    setTransientStyles([]);
+                    setPhoto(next);
+                    setError("");
+                }} onError={setError} />
 
                 {error && <p role="alert" className="suggest-error">{error}</p>}
                 {loading && (
                     <p className="suggest-loading" role="status">
-                        هوش مصنوعی در حال بررسی آیتم عکس و ساخت استایل‌های متناسب با پروفایل شماست. ممکن است کمی زمان ببرد.
+                        هوش مصنوعی در حال بررسی آیتم عکس و ساخت پیشنهادهای متناسب با پروفایل شماست. ممکن است کمی زمان ببرد.
                     </p>
                 )}
 
                 <div className="suggest-actions">
-                    <button type="button" className="suggest-primary" onClick={handleSuggest} disabled={loading}>
+                    <button type="button" className="suggest-primary" onClick={() => handleSuggest("best")} disabled={loading}>
                         <img src={icons.starWhite} alt="" className="h-5 w-5" />
-                        {loading ? "در حال ساخت پیشنهادها..." : "پیشنهاد بهترین استایل"}
+                        {loading ? "در حال ساخت پیشنهاد..." : "پیشنهاد بهترین استایل"}
                     </button>
-                    {hasSuggestions ? (
-                        <Link to="/smart/suggestions" className="suggest-secondary">
-                            مشاهده تمامی استایل‌های پیشنهادی
-                            <img src={icons.nextBrown} alt="" className="h-5 w-5 scale-x-[-1]" />
-                        </Link>
-                    ) : (
-                        <button type="button" className="suggest-secondary" disabled>
-                            مشاهده تمامی استایل‌های پیشنهادی
-                            <img src={icons.nextBrown} alt="" className="h-5 w-5 scale-x-[-1]" />
-                        </button>
-                    )}
+                    <button
+                        type="button"
+                        className="suggest-secondary"
+                        onClick={() => handleSuggest("all")}
+                        disabled={loading || !photo?.file}
+                    >
+                        مشاهده تمامی استایل‌های پیشنهادی
+                        <img src={icons.nextBrown} alt="" className="h-5 w-5 scale-x-[-1]" />
+                    </button>
                 </div>
             </section>
         </main>

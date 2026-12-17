@@ -89,7 +89,6 @@ function OutfitContent({ id }) {
         );
     }
     const { outfit } = state;
-    const isTemporaryStyle = Boolean(id?.startsWith("smart-"));
 
     return (
         <main
@@ -179,11 +178,6 @@ function OutfitContent({ id }) {
                         alt=""
                     />
                 </Link>
-                {isTemporaryStyle && (
-                    <Link to="/smart/suggestions" className="flex w-full justify-center rounded-xl border border-brown/40 py-2.5 text-xs text-brown hover:bg-cream">
-                        مشاهده تمام استایل‌های پیشنهادی
-                    </Link>
-                )}
             </div>
             <div
                 dir="rtl"

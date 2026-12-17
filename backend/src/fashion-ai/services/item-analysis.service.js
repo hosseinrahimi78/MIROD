@@ -64,6 +64,9 @@ export async function analyzeUploadedFashionItem(image, { catalog = [], profile 
             "The first image is a center crop and should receive the strongest attention; the second image is the full photo for context.",
             "Ignore background objects, objects near the edges, other clothes lying around, people, furniture, packaging and unrelated accessories unless one of them is clearly the central dominant subject.",
             "The subject may be ANY fashion item: shirt, top, coat, dress, skirt, pants, jeans, shoes, sneakers, boots, watch, necklace, bracelet, bag, belt, hat, scarf or another wearable accessory.",
+            "Classify the garment's conventional intended gender from its design, cut and styling, NOT from the sex or gender of the person wearing it. A person can wear an item that is not designed for their gender.",
+            "Use itemGender='female' only for clearly women-specific designs (for example a clearly feminine dress or skirt); use 'male' only for clearly men-specific designs; use 'unisex' for genuinely gender-neutral items such as many basic T-shirts, sneakers, watches, bags and jewelry; use 'unknown' whenever this cannot be judged confidently. Do not guess.",
+            "If the photo shows a person wearing the item, ignore the person's identity, face, hair, body, pose, glasses and other accessories. Identify only the central dominant fashion item.",
             "Do not reject a photo merely because it contains several objects; choose the central dominant item.",
             "If the central subject is not a fashion item, or is too blurry/occluded/ambiguous to identify with reasonable confidence, set isFashionItem=false and confidence below 0.6.",
             "Use exactly one mainCategory from: لباس, شلوار, کفش, اکسسوری. Use نامشخص only when it cannot be identified.",
@@ -81,6 +84,8 @@ export async function analyzeUploadedFashionItem(image, { catalog = [], profile 
               type: "text",
               text: [
                 "فقط آیتم اصلی و غالبی را تشخیص بده که در مرکز عکس قرار دارد.",
+                "جنسیت مناسب خودِ طراحی آیتم را تشخیص بده، نه جنسیت فردی که آن را پوشیده است. اگر آیتم واقعاً مشترک است unisex و اگر مطمئن نیستی unknown اعلام کن.",
+                "اگر آیتم تن یک شخص است، خود شخص، چهره، بدن، مو، ژست، عینک و اکسسوری‌های دیگر او موضوع عکس نیستند؛ فقط آیتم مرکزی را بررسی کن.",
                 "اگر اطراف آن لباس‌ها یا وسایل دیگری وجود دارد، آن‌ها را نادیده بگیر.",
                 "اگر عکس تار است یا نمی‌توانی با اطمینان کافی تشخیص بدهی، آن را نامشخص اعلام کن.",
                 `User profile target: gender=${profile.gender === "female" ? "زنانه" : "مردانه"}, ageGroup=${profile.ageGroup || "نامشخص"}.`,
@@ -95,7 +100,7 @@ export async function analyzeUploadedFashionItem(image, { catalog = [], profile 
                     material: item.material,
                     seasons: item.season,
                 }))),
-                "JSON fields: isFashionItem (boolean), mainCategory (لباس|شلوار|کفش|اکسسوری|نامشخص), subCategory (short Persian label), itemName (short Persian name), description (visible details only), isOnePiece (boolean), confidence (number 0..1), recommendations (array of objects: { productIds: number[] }).",
+                "JSON fields: isFashionItem (boolean), mainCategory (لباس|شلوار|کفش|اکسسوری|نامشخص), subCategory (short Persian label), itemName (short Persian name), description (visible details only), isOnePiece (boolean), confidence (number 0..1), itemGender (male|female|unisex|unknown), genderConfidence (number 0..1), recommendations (array of objects: { productIds: number[] }).",
               ].join("\n"),
             },
             { type: "image_url", image_url: { url: cropDataUrl, detail: "high" } },
@@ -120,6 +125,11 @@ export async function analyzeUploadedFashionItem(image, { catalog = [], profile 
   const confidence = Math.max(0, Math.min(1, Number(payload.confidence) || 0));
   const mainCategory = cleanText(payload.mainCategory, 30);
   const isFashionItem = payload.isFashionItem === true && ALLOWED_CATEGORIES.has(mainCategory);
+  const rawItemGender = cleanText(payload.itemGender, 20).toLowerCase();
+  const genderConfidence = Math.max(0, Math.min(1, Number(payload.genderConfidence) || 0));
+  const itemGender = ["male", "female", "unisex"].includes(rawItemGender) && genderConfidence >= 0.72
+    ? rawItemGender
+    : "unknown";
 
   return {
     isFashionItem: isFashionItem && confidence >= 0.62,
@@ -128,6 +138,8 @@ export async function analyzeUploadedFashionItem(image, { catalog = [], profile 
     itemName: cleanText(payload.itemName, 100),
     description: cleanText(payload.description, 500),
     isOnePiece: payload.isOnePiece === true,
+    itemGender,
+    genderConfidence,
     confidence,
     // The generation model receives this center-focused crop instead of the
     // entire cluttered photo, so unrelated objects around the item are omitted.
