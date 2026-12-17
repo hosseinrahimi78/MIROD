@@ -3,11 +3,8 @@ import { icons } from "../../assets/icons";
 import { formatPrice } from "./format";
 import "./OutfitShop.css";
 
-/*
-  A whole column (economic or luxury): title, one row per item, and the total underneath.
-  options: one option per item, in the same order as the items column.
-*/
-export function OptionColumn({ title, icon, options, total, mirrored = false }) {
+export function OptionColumn({ title, options, total, mirrored = false }) {
+    const icon = title.includes("اقتصادی") ? icons.coins : icons.diamond;
     return (
         <div>
             <div className="option-card">
@@ -15,16 +12,15 @@ export function OptionColumn({ title, icon, options, total, mirrored = false }) 
                     <img src={icon} alt="" className="h-7 w-7" />
                     <h2 className="shop-head-title">{title}</h2>
                 </div>
-
                 <div className="px-4">
-                    {options.map((option) => (
-                        <div key={`${option.store}-${option.name}`} className="shop-slot">
+                    {options.map((option, index) => (
+                        <div key={`${option?.store || option?.site || "missing"}-${index}`} className="shop-slot">
                             <OptionRow option={option} mirrored={mirrored} />
                         </div>
                     ))}
+                    {options.length === 0 && <p className="py-8 text-center text-sm text-ashen">برای این استایل قلمی ثبت نشده است.</p>}
                 </div>
             </div>
-
             <div className="option-total">
                 <img src={icons.bag} alt="" className="h-6 w-6" />
                 <span>جمع کل:</span>

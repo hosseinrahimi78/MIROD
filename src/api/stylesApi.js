@@ -34,9 +34,25 @@ export async function fetchStyle(id) {
         summary: style.summary,
         description: style.description,
         tags: style.tags,
+        id: style.id,
         items: [
             { id: "set", name: "ست کامل", image: `${API}${style.image}`, fit: "cover" }, // the wide picture fills the small box, only its middle is shown
-            ...style.items.map((item) => ({ id: `product-${item.id}`, name: item.name, image: `${API}${item.image}` })),
+            ...style.items.map((item) => ({
+                id: `product-${item.id}`,
+                productId: item.id,
+                name: item.name,
+                image: `${API}${item.image}`,
+                economic: item.prices?.economic,
+                luxury: item.prices?.luxury,
+            })),
         ],
+        // Keep the original product rows available to the shop page.
+        shopItems: style.items.map((item) => ({
+            id: item.id,
+            name: item.name,
+            image: `${API}${item.image}`,
+            economic: item.prices?.economic,
+            luxury: item.prices?.luxury,
+        })),
     };
 }

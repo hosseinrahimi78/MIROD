@@ -36,7 +36,13 @@ stylesRouter.get("/:id", (req, res) => {
     const style = getStyle(readId(req));
     if (!style || style.status !== "published") throw new HttpError(404, "این استایل پیدا نشد.", "STYLE_NOT_FOUND");
 
-    const items = getProductsByIds(style.productIds).map(({ id, name, image, subCategory }) => ({ id, name, image, subCategory }));
+    const items = getProductsByIds(style.productIds).map((product) => ({
+        id: product.id,
+        name: product.name,
+        image: product.image,
+        subCategory: product.subCategory,
+        prices: product.prices,
+    }));
     res.json({ ...style, items });
 });
 

@@ -27,6 +27,7 @@ function App() {
           <Route path="/outfit/:id" element={<OutfitDetail />} />
           <Route path="/smart" element={<SmartSuggest />} />
           <Route path="/shop" element={<OutfitShop />} />
+          <Route path="/shop/:id" element={<OutfitShop />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/verify" element={<VerifyCode />} />

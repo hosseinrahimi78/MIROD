@@ -18,6 +18,7 @@ export function ItemsColumn({ items }) {
                         </div>
                     </div>
                 ))}
+                {items.length === 0 && <p className="py-8 text-center text-sm text-ashen">برای این استایل قلمی ثبت نشده است.</p>}
             </div>
         </div>
     );

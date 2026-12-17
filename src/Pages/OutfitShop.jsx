@@ -1,51 +1,100 @@
+import { useEffect, useState } from "react";
+import { Link, useLocation, useParams } from "react-router";
 import { ItemsColumn } from "../Components/OutfitShop/ItemsColumn";
 import { MobileHeader } from "../Components/OutfitShop/MobileHeader";
 import { MobileItemCard } from "../Components/OutfitShop/MobileItemCard";
 import { MobileTotals } from "../Components/OutfitShop/MobileTotals";
 import { OptionColumn } from "../Components/OutfitShop/OptionColumn";
-import { icons } from "../assets/icons";
 import { sumPrices } from "../Components/OutfitShop/format";
-import { outfit } from "../data/outfitShop";
+import { fetchStyle } from "../api/stylesApi";
+import { outfit as sampleOutfit } from "../data/outfitShop";
 import "../Components/OutfitShop/OutfitShop.css";
 
-export function OutfitShop() {
-    const economicOptions = outfit.items.map((item) => item.economic);
-    const luxuryOptions = outfit.items.map((item) => item.luxury);
+function fromProduct(product) {
+    const tier = (value) => value ? ({
+        store: value.site || "",
+        page: value.page || "",
+        name: product.name,
+        price: value.price,
+    }) : null;
 
-    // totals are calculated from the items, never typed by hand
+    return {
+        id: product.id,
+        name: product.name,
+        image: product.image,
+        economic: tier(product.economic),
+        luxury: tier(product.luxury),
+    };
+}
+
+function normalizeOutfit(data) {
+    return {
+        ...data,
+        subtitle: data.subtitle || "انتخاب خرید متناسب با سلیقه و بودجه شما",
+        includes: data.shopItems?.map((item) => item.name).join("، ") || data.items?.map((item) => item.name).filter((name) => name !== "ست کامل").join("، ") || "",
+        items: (data.shopItems || data.items || []).filter((item) => item.id !== "set").map(fromProduct),
+    };
+}
+
+export function OutfitShop() {
+    const { id } = useParams();
+    const location = useLocation();
+    const [state, setState] = useState(() => {
+        if (id) return { status: "loading", outfit: null };
+        const passed = location.state?.outfit;
+        return { status: "ready", outfit: passed ? normalizeOutfit(passed) : sampleOutfit };
+    });
+
+    useEffect(() => {
+        if (!id) {
+            const passed = location.state?.outfit;
+            setState({ status: "ready", outfit: passed ? normalizeOutfit(passed) : sampleOutfit });
+            return;
+        }
+        let cancelled = false;
+        setState({ status: "loading", outfit: null });
+        fetchStyle(id)
+            .then((style) => {
+                if (!cancelled) setState({ status: "ready", outfit: normalizeOutfit(style) });
+            })
+            .catch(() => {
+                if (!cancelled) setState({ status: "error", outfit: null });
+            });
+        return () => { cancelled = true; };
+    }, [id, location.key, location.state]);
+
+    if (state.status !== "ready") {
+        return (
+            <main dir="rtl" className="shop-page min-h-[50vh] text-center font-inter text-sm text-ashen">
+                {state.status === "loading" ? "در حال دریافت اطلاعات خرید استایل..." : (
+                    <>
+                        <p>اطلاعات این استایل پیدا نشد یا دریافت آن با مشکل مواجه شد.</p>
+                        <Link to="/trends" className="mt-4 inline-block text-brown underline">بازگشت به استایل‌ها</Link>
+                    </>
+                )}
+            </main>
+        );
+    }
+
+    const currentOutfit = state.outfit;
+    const economicOptions = currentOutfit.items.map((item) => item.economic);
+    const luxuryOptions = currentOutfit.items.map((item) => item.luxury);
     const economicTotal = sumPrices(economicOptions);
     const luxuryTotal = sumPrices(luxuryOptions);
 
     return (
         <main dir="rtl" className="shop-page">
-            {/* Desktop: three columns (economic | items | luxury) */}
             <div className="shop-columns">
-                <OptionColumn
-                    title="گزینه های اقتصادی"
-                    icon={icons.coins}
-                    options={economicOptions}
-                    total={economicTotal}
-                />
-                <ItemsColumn items={outfit.items} />
-                <OptionColumn
-                    title="گزینه های لوکس و برند"
-                    icon={icons.diamond}
-                    options={luxuryOptions}
-                    total={luxuryTotal}
-                    mirrored
-                />
+                <OptionColumn title="گزینه های اقتصادی" options={economicOptions} total={economicTotal} />
+                <ItemsColumn items={currentOutfit.items} />
+                <OptionColumn title="گزینه های لوکس و برند" options={luxuryOptions} total={luxuryTotal} mirrored />
             </div>
 
-            {/* Mobile: a completely different layout built from the same data */}
             <div className="shop-mobile">
-                <MobileHeader outfit={outfit} />
-
+                <MobileHeader outfit={currentOutfit} />
                 <div id="shop-items" className="flex flex-col gap-4">
-                    {outfit.items.map((item) => (
-                        <MobileItemCard key={item.id} item={item} />
-                    ))}
+                    {currentOutfit.items.map((item) => <MobileItemCard key={item.id} item={item} />)}
                 </div>
-
                 <MobileTotals economicTotal={economicTotal} luxuryTotal={luxuryTotal} />
             </div>
         </main>

@@ -135,7 +135,8 @@ function OutfitContent({ id }) {
                 </button>
 
                 <Link
-                    to="/shop"
+                    to={id ? `/shop/${id}` : "/shop"}
+                    state={!id ? { outfit } : undefined}
                     className="flex w-full border border-brown justify-center items-center rounded-xl gap-2 py-3 text-brown hover:cursor-pointer font-inter text-sm"
                 >
                     <img
